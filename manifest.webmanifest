@@ -1,7 +1,7 @@
 {
   "name": "Outer Rim Trivia",
   "short_name": "Outer Rim",
-  "description": "Daily Deep Cuts, Name 'Em All, Survival, Who Am I and Droid Duels. Unofficial fan trivia.",
+  "description": "Daily Bounty: guess the mystery character in eight tries and build your Bounty Log. Plus Deep Cuts, Name 'Em All, Survival, Who Am I and Droid Duels. Unofficial fan trivia.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

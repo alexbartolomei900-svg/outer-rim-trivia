@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#050914">
-<meta name="description" content="The deepest Star Wars trivia on the Holonet. Daily Deep Cuts, Name 'Em All, Survival, Who Am I and live duels.">
+<meta name="description" content="Guess the daily mystery Star Wars character in eight tries and collect every one you catch. Plus Deep Cuts, Name 'Em All, Survival, Who Am I and live duels.">
 <title>Outer Rim Trivia</title>
 <link rel="icon" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -224,6 +224,66 @@ footer { margin-top: auto; color: var(--muted); font-size: 12px; line-height: 1.
   .mode .d { font-size: 13px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
+/* daily bounty: the flagship guess-the-character game */
+.bounty-hero h1 { font-size: 40px; }
+.bounty-cta { display: grid; grid-template-columns: 92px 1fr; gap: 16px; align-items: center; }
+.reticle { width: 92px; height: 92px; }
+.reticle .q { font-family: var(--display); font-weight: 800; font-size: 34px; fill: var(--accent); }
+.bounty-cta .btn { width: 100%; }
+.bounty-cta .st { font-family: var(--mono); font-size: 13px; color: var(--muted); margin-top: 8px; }
+.bounty-cta .st.done { color: var(--good); }
+.bounty-meta { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.bounty-meta button, .bounty-meta div { background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px; padding: 9px 10px; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.bounty-meta button:hover { border-color: var(--holo); }
+.bounty-meta b { display: block; font-family: var(--mono); font-size: 20px; font-weight: 400; line-height: 1.1; }
+.bounty-meta span { font-size: 12px; color: var(--muted); }
+.more-dailies { gap: 12px; }
+.dossier { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.dossier li { display: grid; grid-template-columns: 96px 1fr; gap: 10px; align-items: baseline; background: var(--panel-2); border: 1px solid var(--line); border-radius: 11px; padding: 9px 12px; font-size: 15px; }
+.dossier li span { font-family: var(--mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--holo); }
+.dossier li.locked { color: var(--muted); font-style: italic; font-size: 14px; }
+.dossier li.locked span { color: var(--muted); }
+.dossier li.reveal { animation: decode .5s ease-out; border-color: color-mix(in srgb, var(--holo) 50%, var(--line)); }
+.ac { position: relative; }
+.ac-list { position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 20; margin: 0; padding: 4px; list-style: none; background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 14px 30px rgba(0,0,0,.55); max-height: 280px; overflow-y: auto; }
+.ac-list[hidden] { display: none; }
+.ac-list li { padding: 10px 12px; border-radius: 8px; cursor: pointer; display: flex; justify-content: space-between; gap: 10px; }
+.ac-list li small { color: var(--muted); font-size: 13px; }
+.ac-list li[aria-selected="true"], .ac-list li:hover { background: color-mix(in srgb, var(--accent) 16%, var(--panel-2)); }
+.guesses { display: grid; gap: 10px; }
+.gcard { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 10px; display: grid; gap: 8px; }
+.gcard.win { border-color: var(--good); box-shadow: 0 0 18px color-mix(in srgb, var(--good) 25%, transparent); }
+.gcard .gname { font-family: var(--display); font-weight: 700; font-size: 17px; display: flex; justify-content: space-between; gap: 8px; }
+.gcard .gname small { font-family: var(--mono); font-weight: 400; font-size: 12px; color: var(--muted); }
+.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.tile { border-radius: 9px; padding: 6px 7px 7px; min-height: 54px; display: flex; flex-direction: column; gap: 2px; background: var(--panel-2); border: 1px solid var(--line); font-size: 13px; line-height: 1.2; overflow-wrap: anywhere; animation: flip .45s ease-out both; }
+.tile i { font-style: normal; font-family: var(--mono); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; opacity: .75; }
+.tile b { font-weight: 600; }
+.tile.g { background: color-mix(in srgb, var(--good) 30%, var(--panel)); border-color: var(--good); }
+.tile.y { background: color-mix(in srgb, var(--accent) 26%, var(--panel)); border-color: var(--accent); }
+.tile.n { background: color-mix(in srgb, var(--bad) 12%, var(--panel)); border-color: color-mix(in srgb, var(--bad) 45%, var(--line)); }
+@keyframes flip { from { transform: rotateX(90deg); opacity: 0; } to { transform: none; opacity: 1; } }
+.bounty-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: var(--muted); }
+.bounty-legend span { display: inline-flex; gap: 6px; align-items: center; }
+.bounty-legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; border: 1px solid; }
+.caught { display: grid; grid-template-columns: 70px 1fr; gap: 14px; align-items: center; }
+.grade { width: 70px; height: 70px; border-radius: 16px; display: grid; place-items: center; text-align: center; font: 800 12px var(--display); letter-spacing: .1em; text-transform: uppercase; color: #120c00; }
+.grade.gold { background: linear-gradient(135deg, #ffe08a, #ffb627); box-shadow: 0 0 22px rgba(255,201,74,.45); }
+.grade.silver { background: linear-gradient(135deg, #f4f7ff, #a9b4cf); }
+.grade.bronze { background: linear-gradient(135deg, #f0b98a, #b0703d); }
+.grade.miss { background: var(--line); color: var(--muted); }
+.dist { display: grid; gap: 4px; }
+.dist div { display: grid; grid-template-columns: 16px 1fr; gap: 8px; align-items: center; font-family: var(--mono); font-size: 13px; }
+.dist i { display: block; min-width: 22px; padding: 2px 6px; border-radius: 4px; background: var(--line); font-style: normal; text-align: right; }
+.dist i.me { background: var(--good); color: #04130a; }
+.log-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+.log-card { border: 1px solid var(--line); border-radius: 12px; padding: 10px 11px; background: var(--panel-2); display: grid; gap: 3px; min-height: 92px; position: relative; }
+.log-card b { font-family: var(--display); font-size: 15px; line-height: 1.15; }
+.log-card span { font-size: 12px; color: var(--muted); }
+.log-card em { position: absolute; top: 8px; right: 8px; width: 12px; height: 12px; border-radius: 50%; }
+.log-card em.gold { background: #ffc94a; box-shadow: 0 0 8px #ffc94a; } .log-card em.silver { background: #c9d1e6; } .log-card em.bronze { background: #c98a55; }
+.log-card.locked { opacity: .4; background: repeating-linear-gradient(135deg, var(--panel), var(--panel) 6px, var(--bg) 6px, var(--bg) 12px); }
+@media (max-width: 440px) { .bounty-hero h1 { font-size: 31px; } .tile { font-size: 12px; } }
 </style>
 </head>
 <body>
@@ -240,11 +300,24 @@ footer { margin-top: auto; color: var(--muted); font-size: 12px; line-height: 1.
 
   <!-- HOME -->
   <section class="screen active" id="s-home">
-    <div class="panel holo hero">
+    <div class="panel holo hero bounty-hero">
       <div class="scan"></div>
+      <div class="eyebrow"><span id="bHomeLabel">Daily Bounty #1</span><span class="countdown" id="bCountdown"></span></div>
+      <h1>One mystery character. <em>Eight guesses.</em></h1>
+      <p class="muted">Every guess shows what matches: species, homeworld, faction, era and more. Catch today's target and it goes into your Bounty Log.</p>
+      <div class="bounty-cta">
+        <svg class="reticle" viewBox="0 0 92 92" aria-hidden="true"><circle cx="46" cy="46" r="40" fill="var(--panel-2)" stroke="var(--line)" stroke-width="2"/><circle cx="46" cy="46" r="30" fill="none" stroke="var(--holo)" stroke-width="1.5" stroke-dasharray="4 5" opacity=".8"/><path d="M46 2v16M46 74v16M2 46h16M74 46h16" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round"/><text class="q" x="46" y="58" text-anchor="middle">?</text></svg>
+        <div><button class="btn" type="button" id="bHomeGo">Start today's hunt</button><p class="st" id="bHomeSt">A new target every day at midnight Pacific.</p></div>
+      </div>
+      <div class="bounty-meta">
+        <div><b id="bHomeStreak">0</b><span>Day streak</span></div>
+        <button type="button" data-go="log"><b id="bHomeLog">0</b><span>Bounty Log</span></button>
+        <button type="button" data-go="bounty-practice"><b>∞</b><span>Practice hunts</span></button>
+      </div>
+    </div>
+    <div class="panel more-dailies">
       <div class="eyebrow"><span id="dayLabel">Transmission #1</span><span class="countdown" id="countdown"></span></div>
-      <h1>Know the galaxy <em>better than anyone.</em></h1>
-      <p class="muted">Two new challenges every day. Obvious answers score least. Deep cuts score most.</p>
+      <h3>More daily challenges</h3>
       <div class="daily-row">
         <button class="daily" type="button" id="dailyDeep"><span class="t">Deep Cuts</span><span class="s">7 prompts. Rare answers win.</span><span class="st" id="dailyDeepSt">Play today's</span></button>
         <button class="daily" type="button" id="dailyWho"><span class="t">Who Am I?</span><span class="s">One mystery character a day.</span><span class="st" id="dailyWhoSt">Play today's</span></button>
@@ -437,6 +510,38 @@ footer { margin-top: auto; color: var(--muted); font-size: 12px; line-height: 1.
       <div class="lb-tabs" data-lbtabs></div><ol class="lb" data-lbList></ol><p class="muted" data-lbNote style="font-size:14px"></p></div>
     <div class="row"><button class="btn ghost" type="button" data-go="home">Home</button><button class="btn" type="button" id="rAgain">Play again</button></div>
     <div class="ad-slot" data-ad>Sponsor</div>
+  </section>
+
+  <!-- DAILY BOUNTY PLAY -->
+  <section class="screen" id="s-bounty">
+    <div class="eyebrow"><span id="bTitle">Daily Bounty #1</span><span id="bLeft">8 guesses left</span></div>
+    <div class="panel holo">
+      <h3>Target dossier</h3>
+      <ul class="dossier" id="bDossier"></ul>
+      <form id="bForm" autocomplete="off" class="inrow">
+        <div class="ac" style="flex:1;min-width:0"><input class="answer" id="bInput" type="text" placeholder="Guess a character" autocapitalize="words" spellcheck="false" enterkeyhint="send" aria-label="Guess a character" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="bAc"><ul class="ac-list" id="bAc" role="listbox" hidden></ul></div>
+        <button class="mic" id="bMic" type="button" aria-pressed="false" hidden>MIC</button>
+      </form>
+      <div class="toast" id="bToast" role="status" aria-live="polite"></div>
+      <div class="bounty-legend"><span><i style="background:color-mix(in srgb, var(--good) 30%, var(--panel));border-color:var(--good)"></i>Match</span><span><i style="background:color-mix(in srgb, var(--accent) 26%, var(--panel));border-color:var(--accent)"></i>Partly / within 3 yrs</span><span><i style="background:color-mix(in srgb, var(--bad) 12%, var(--panel));border-color:var(--bad)"></i>No match</span><span>▲▼ debut is later / earlier</span></div>
+    </div>
+    <div id="bEnd" hidden></div>
+    <div class="guesses" id="bGuesses"></div>
+    <details class="panel" id="bHelp">
+      <summary><h3>How it works</h3></summary>
+      <p class="muted" style="font-size:15px">Guess any character from the list. Each guess compares eight traits with today's target. Green is an exact match. Yellow means part of it matches, like sharing one faction or era, or a debut within three years. Arrows tell you whether the target debuted later or earlier. After 3, 5 and 7 misses the dossier unlocks a clue. Catch the target in 1 or 2 guesses for a gold entry in your Bounty Log, 3 or 4 for silver, and 5 to 8 for bronze.</p>
+      <p class="muted" style="font-size:15px">Debut is the year of the character's first appearance in a film, series, game, novel or comic. Droid gender follows how the droid is programmed.</p>
+    </details>
+    <div class="row"><button class="btn ghost" type="button" data-go="home">Home</button><button class="btn ghost" type="button" data-go="log">Bounty Log</button></div>
+  </section>
+
+  <!-- BOUNTY LOG -->
+  <section class="screen" id="s-log">
+    <div><h1>Bounty Log</h1><p class="muted" id="logIntro"></p></div>
+    <div class="panel"><div class="xpbar"><i id="logBar" style="width:0%"></i></div><div class="stat-grid" id="logStats"></div></div>
+    <div class="panel"><h3>Guess distribution</h3><div class="dist" id="logDist"></div></div>
+    <div class="panel"><h3>Collection</h3><div class="log-grid" id="logGrid"></div><p class="muted" style="font-size:14px">Only daily bounties count toward your log, and it's saved on this device. When a target comes around again, you can upgrade its entry.</p></div>
+    <div class="row"><button class="btn ghost" type="button" data-go="home">Home</button><button class="btn" type="button" data-go="bounty">Today's bounty</button></div>
   </section>
 
   <footer>Unofficial fan-made trivia. Not affiliated with or endorsed by Lucasfilm Ltd. or Disney. Star Wars and related names are trademarks of Lucasfilm Ltd. <a href="privacy.html" style="color:inherit">Privacy</a></footer>
@@ -685,7 +790,10 @@ function go(where) {
     duel: () => { renderDuelSetup(); show("duel-setup"); },
     "deep-practice": () => startDeep(false),
     live: () => { renderLive(); show("live"); },
-    profile: () => { renderProfile(); show("profile"); }
+    profile: () => { renderProfile(); show("profile"); },
+    bounty: () => startBounty(false),
+    "bounty-practice": () => startBounty(true),
+    log: () => { renderLog(); show("log"); }
   }[where]; if (r) r();
 }
 document.addEventListener("click", (e) => { const b = e.target.closest("[data-go]"); if (b) go(b.dataset.go); });
@@ -718,7 +826,11 @@ const ACH = [
   ["bot2", "Droid Slayer", "Beat the Assassin Droid"],
   ["daily3", "Daily Ritual", "Play the daily 3 days in a row"],
   ["live", "Duelist", "Finish a Live Duel"],
-  ["board", "Holonet Star", "Post a leaderboard score"]
+  ["board", "Holonet Star", "Post a leaderboard score"],
+  ["bounty1", "Bounty Hunter", "Catch your first Daily Bounty"],
+  ["oneshot", "One Shot", "Catch a Daily Bounty on the first guess"],
+  ["bstreak7", "Relentless", "Catch the Daily Bounty 7 days in a row"],
+  ["log25", "Trophy Wall", "Collect 25 characters in the Bounty Log"]
 ];
 function unlock(id) {
   if (prof.ach[id]) return; prof.ach[id] = Date.now(); saveProf();
@@ -754,11 +866,12 @@ function renderHome() {
   const dd = store.get("dc:" + n, null), dw = store.get("dw:" + n, null);
   $("dailyDeep").classList.toggle("done", !!dd); $("dailyDeepSt").textContent = dd ? `Done · ${dd.score}/700` : "Play today's";
   $("dailyWho").classList.toggle("done", !!dw); $("dailyWhoSt").textContent = dw ? (dw.solved ? `Solved on clue ${dw.clue}` : "Missed it") : "Play today's";
-  renderRank(); tickCountdown();
+  renderBountyHome(); renderRank(); tickCountdown();
 }
 function tickCountdown() {
   const p = laDate(); const secs = (23 - +p.hour) * 3600 + (59 - new Date().getMinutes()) * 60 + (59 - new Date().getSeconds());
   $("countdown").textContent = `Next in ${String(Math.floor(secs / 3600)).padStart(2, "0")}:${String(Math.floor(secs % 3600 / 60)).padStart(2, "0")}`;
+  if ($("bCountdown")) $("bCountdown").textContent = `Next in ${nextIn()}`;
 }
 setInterval(() => { if ($("s-home").classList.contains("active")) tickCountdown(); }, 30000);
 function saveSources() { store.set("sources", [...state.sources].join("")); }
@@ -1365,9 +1478,366 @@ function renderProfile() {
   $("pAch").innerHTML = ACH.map(([id, n, d]) => `<div class="${prof.ach[id] ? "got" : ""}"><b>${esc(n)}</b><span>${esc(d)}</span></div>`).join("");
 }
 
+/* ===== DAILY BOUNTY (flagship: guess the character from trait feedback) ===== */
+/* Each row: name|species|gender|homeworld|affiliations|force|eras|debut year|debut title. Checked against Wookieepedia, Dec 2026.
+   Debut = first appearance in a film, series, game, novel or comic. Names must match DATA.chars exactly. */
+const BOUNTY_RAW = `# Name|Species|Gender|Homeworld|Affiliations|Force(1/0)|Eras|Debut year|Debut title
+# Eras: OR Old Republic, HR High Republic, PR Prequels, CW Clone Wars, IM Imperial, NR New Republic, SQ Sequel
+Anakin Skywalker|Human|M|Tatooine|Jedi,Sith,Republic,Empire|1|PR,CW,IM|1977|A New Hope
+Luke Skywalker|Human|M|Tatooine|Jedi,Rebellion|1|IM,NR,SQ|1977|A New Hope
+Leia Organa|Human|F|Alderaan|Rebellion,New Republic,Resistance|1|IM,NR,SQ|1977|A New Hope
+Han Solo|Human|M|Corellia|Rebellion,Underworld|0|IM,NR,SQ|1977|A New Hope
+Obi-Wan Kenobi|Human|M|Stewjon|Jedi,Republic|1|PR,CW,IM|1977|A New Hope
+Yoda|Yoda's species|M|Unknown|Jedi,Republic|1|HR,PR,CW,IM|1980|The Empire Strikes Back
+Padmé Amidala|Human|F|Naboo|Republic|0|PR,CW|1999|The Phantom Menace
+Qui-Gon Jinn|Human|M|Coruscant|Jedi,Republic|1|PR|1999|The Phantom Menace
+Palpatine|Human|M|Naboo|Sith,Republic,Empire|1|PR,CW,IM,SQ|1980|The Empire Strikes Back
+Chewbacca|Wookiee|M|Kashyyyk|Rebellion,Resistance|0|CW,IM,NR,SQ|1977|A New Hope
+C-3PO|Droid|M|Tatooine|Rebellion,Resistance|0|PR,CW,IM,NR,SQ|1977|A New Hope
+R2-D2|Droid|M|Naboo|Republic,Rebellion,Resistance|0|PR,CW,IM,NR,SQ|1977|A New Hope
+Mace Windu|Human|M|Haruun Kal|Jedi,Republic|1|PR,CW|1999|The Phantom Menace
+Darth Maul|Dathomirian|M|Dathomir|Sith,Underworld|1|PR,CW,IM|1999|The Phantom Menace
+Count Dooku|Human|M|Serenno|Sith,Separatists|1|PR,CW|2002|Attack of the Clones
+General Grievous|Kaleesh|M|Kalee|Separatists|0|CW|2004|Clone Wars (2003 micro-series)
+Jango Fett|Human|M|Concord Dawn|Bounty Hunter|0|PR|2002|Attack of the Clones
+Boba Fett|Human|M|Kamino|Bounty Hunter,Underworld|0|PR,CW,IM,NR|1978|The Star Wars Holiday Special
+Ahsoka Tano|Togruta|F|Shili|Jedi,Republic,Rebellion|1|CW,IM,NR|2008|The Clone Wars (film)
+Captain Rex|Human|M|Kamino|Republic,Rebellion|0|CW,IM|2008|The Clone Wars (film)
+Fives|Human|M|Kamino|Republic|0|CW|2008|The Clone Wars (series)
+Echo|Human|M|Kamino|Republic|0|CW,IM|2008|The Clone Wars (series)
+Asajj Ventress|Dathomirian|F|Dathomir|Sith,Separatists,Nightsisters,Bounty Hunter|1|CW,IM|2003|Jedi: Mace Windu (comic)
+Cad Bane|Duros|M|Duro|Bounty Hunter,Underworld|0|CW,IM,NR|2009|The Clone Wars (series)
+Hondo Ohnaka|Weequay|M|Sriluur|Underworld|0|CW,IM,SQ|2009|The Clone Wars (series)
+Savage Opress|Dathomirian|M|Dathomir|Sith,Nightsisters,Underworld|1|CW|2011|The Clone Wars (series)
+Mother Talzin|Dathomirian|F|Dathomir|Nightsisters|1|CW|2011|The Clone Wars (series)
+Pre Vizsla|Human|M|Mandalore|Mandalorians|0|CW|2010|The Clone Wars (series)
+Satine Kryze|Human|F|Kalevala|Mandalorians|0|CW|2010|The Clone Wars (series)
+Bo-Katan Kryze|Human|F|Mandalore|Mandalorians|0|CW,IM,NR|2012|The Clone Wars (series)
+Saw Gerrera|Human|M|Onderon|Rebellion|0|CW,IM|2012|The Clone Wars (series)
+Ezra Bridger|Human|M|Lothal|Jedi,Rebellion|1|IM,NR|2014|Star Wars Rebels
+Kanan Jarrus|Human|M|Unknown|Jedi,Rebellion|1|CW,IM|2014|Star Wars Rebels
+Hera Syndulla|Twi'lek|F|Ryloth|Rebellion,New Republic|0|CW,IM,NR|2014|Star Wars Rebels
+Sabine Wren|Human|F|Krownest|Mandalorians,Rebellion,Jedi|1|IM,NR|2014|Star Wars Rebels
+Garazeb Orrelios|Lasat|M|Lasan|Rebellion|0|IM,NR|2014|Star Wars Rebels
+Chopper|Droid|M|Unknown|Rebellion|0|CW,IM,NR|2014|Star Wars Rebels
+Agent Kallus|Human|M|Coruscant|Empire,Rebellion|0|IM|2014|Star Wars Rebels
+Grand Inquisitor|Pau'an|M|Unknown|Jedi,Empire|1|IM|2014|Star Wars Rebels
+Grand Admiral Thrawn|Chiss|M|Rentor|Empire|0|IM,NR|1991|Heir to the Empire (novel)
+Omega|Human|F|Kamino|Republic|0|CW,IM|2021|The Bad Batch
+Hunter|Human|M|Kamino|Republic|0|CW,IM|2020|The Clone Wars (series)
+Crosshair|Human|M|Kamino|Republic,Empire|0|CW,IM|2020|The Clone Wars (series)
+Tech|Human|M|Kamino|Republic|0|CW,IM|2020|The Clone Wars (series)
+Wrecker|Human|M|Kamino|Republic|0|CW,IM|2020|The Clone Wars (series)
+Din Djarin|Human|M|Aq Vetina|Mandalorians,Bounty Hunter|0|NR|2019|The Mandalorian
+Grogu|Yoda's species|M|Unknown|Jedi,Mandalorians|1|CW,NR|2019|The Mandalorian
+Greef Karga|Human|M|Unknown|Bounty Hunter,New Republic|0|NR|2019|The Mandalorian
+Moff Gideon|Human|M|Unknown|Empire|0|IM,NR|2019|The Mandalorian
+Cara Dune|Human|F|Alderaan|Rebellion,New Republic|0|IM,NR|2019|The Mandalorian
+Kuiil|Ugnaught|M|Unknown|None|0|IM,NR|2019|The Mandalorian
+IG-11|Droid|M|Unknown|Bounty Hunter|0|NR|2019|The Mandalorian
+Fennec Shand|Human|F|Unknown|Bounty Hunter,Underworld|0|IM,NR|2019|The Mandalorian
+The Armorer|Human|F|Mandalore|Mandalorians|0|NR|2019|The Mandalorian
+Cassian Andor|Human|M|Kenari|Rebellion|0|IM|2016|Rogue One
+Luthen Rael|Human|M|Unknown|Rebellion|0|IM|2022|Andor
+Syril Karn|Human|M|Coruscant|Empire|0|IM|2022|Andor
+Jyn Erso|Human|F|Vallt|Rebellion|0|IM|2016|Catalyst (novel)
+Orson Krennic|Human|M|Lexrul|Empire|0|CW,IM|2016|Catalyst (novel)
+K-2SO|Droid|M|Unknown|Empire,Rebellion|0|IM|2016|Rogue One
+Bodhi Rook|Human|M|Jedha|Empire,Rebellion|0|IM|2016|Rogue One
+Chirrut Îmwe|Human|M|Jedha|Rebellion|0|IM|2016|Rogue One
+Baze Malbus|Human|M|Jedha|Rebellion|0|IM|2016|Rogue One
+Galen Erso|Human|M|Grange|Empire|0|CW,IM|2016|Catalyst (novel)
+Lando Calrissian|Human|M|Socorro|Rebellion,Underworld|0|IM,NR,SQ|1980|The Empire Strikes Back
+Grand Moff Tarkin|Human|M|Eriadu|Republic,Empire|0|CW,IM|1977|A New Hope
+Wedge Antilles|Human|M|Corellia|Rebellion,New Republic|0|IM,NR,SQ|1977|A New Hope
+Jabba the Hutt|Hutt|M|Nal Hutta|Underworld|0|PR,CW,IM|1977|Star Wars (1977 Marvel comic adaptation)
+Admiral Ackbar|Mon Calamari|M|Mon Cala|Rebellion,New Republic,Resistance|0|CW,IM,NR,SQ|1983|Return of the Jedi
+Admiral Piett|Human|M|Axxila|Empire|0|IM|1980|The Empire Strikes Back
+Wicket|Ewok|M|Endor|Rebellion|0|IM|1983|Return of the Jedi
+Bossk|Trandoshan|M|Trandosha|Bounty Hunter|0|CW,IM|1980|The Empire Strikes Back
+IG-88|Droid|M|Unknown|Bounty Hunter|0|IM|1980|The Empire Strikes Back
+Dengar|Human|M|Corellia|Bounty Hunter|0|IM|1980|The Empire Strikes Back
+Greedo|Rodian|M|Rodia|Bounty Hunter,Underworld|0|CW,IM|1977|A New Hope
+Owen Lars|Human|M|Tatooine|None|0|PR,IM|1977|A New Hope
+Beru Lars|Human|F|Tatooine|None|0|PR,IM|1977|A New Hope
+Nien Nunb|Sullustan|M|Sullust|Rebellion,Resistance|0|IM,SQ|1983|Return of the Jedi
+Mon Mothma|Human|F|Chandrila|Republic,Rebellion,New Republic|0|CW,IM,NR|1983|Return of the Jedi
+Bail Organa|Human|M|Alderaan|Republic,Rebellion|0|PR,CW,IM|2002|Attack of the Clones
+Bib Fortuna|Twi'lek|M|Ryloth|Underworld|0|IM,NR|1983|Return of the Jedi
+Plo Koon|Kel Dor|M|Dorin|Jedi,Republic|1|PR,CW|1999|The Phantom Menace
+Ki-Adi-Mundi|Cerean|M|Cerea|Jedi,Republic|1|HR,PR,CW|1998|Star Wars: Prelude to Rebellion (comic)
+Kit Fisto|Nautolan|M|Glee Anselm|Jedi,Republic|1|PR,CW|2002|Attack of the Clones
+Shaak Ti|Togruta|F|Shili|Jedi,Republic|1|PR,CW|2002|Attack of the Clones
+Aayla Secura|Twi'lek|F|Ryloth|Jedi,Republic|1|PR,CW|2000|Star Wars: Republic (comic)
+Luminara Unduli|Mirialan|F|Mirial|Jedi,Republic|1|PR,CW|2002|The Approaching Storm (novel)
+Barriss Offee|Mirialan|F|Mirial|Jedi,Republic,Empire|1|PR,CW,IM|2002|The Approaching Storm (novel)
+Quinlan Vos|Kiffar|M|Kiffu|Jedi,Republic|1|PR,CW|1999|The Phantom Menace
+Saesee Tiin|Iktotchi|M|Iktotch|Jedi,Republic|1|PR,CW|1999|The Phantom Menace
+Yaddle|Yoda's species|F|Unknown|Jedi,Republic|1|PR|1999|The Phantom Menace
+Depa Billaba|Human|F|Chalacta|Jedi,Republic|1|PR,CW|1999|The Phantom Menace
+Commander Cody|Human|M|Kamino|Republic,Empire|0|CW,IM|2005|Revenge of the Sith
+Jar Jar Binks|Gungan|M|Naboo|Republic|0|PR,CW|1999|The Phantom Menace
+Captain Tarpals|Gungan|M|Naboo|Republic|0|PR,CW|1999|The Phantom Menace
+Nute Gunray|Neimoidian|M|Neimoidia|Separatists|0|PR,CW|1999|The Phantom Menace
+Watto|Toydarian|M|Toydaria|None|0|PR|1999|The Phantom Menace
+Sebulba|Dug|M|Malastare|None|0|PR|1999|The Phantom Menace
+Mas Amedda|Chagrian|M|Champala|Republic,Empire|0|PR,CW,IM|1999|The Phantom Menace
+Finis Valorum|Human|M|Coruscant|Republic|0|PR|1999|The Phantom Menace
+Lama Su|Kaminoan|M|Kamino|Republic|0|PR,CW|2002|Attack of the Clones
+Poggle the Lesser|Geonosian|M|Geonosis|Separatists|0|PR,CW|2002|Attack of the Clones
+Zam Wesell|Clawdite|F|Zolan|Bounty Hunter|0|PR|2002|Attack of the Clones
+Tarfful|Wookiee|M|Kashyyyk|Republic|0|CW,IM|2005|Republic Commando (game)
+Rey|Human|F|Jakku|Jedi,Resistance|1|SQ|2015|The Force Awakens
+Kylo Ren|Human|M|Chandrila|Jedi,First Order|1|NR,SQ|2015|The Force Awakens
+Finn|Human|M|Unknown|First Order,Resistance|1|SQ|2015|The Force Awakens
+Poe Dameron|Human|M|Yavin 4|New Republic,Resistance|0|NR,SQ|2015|The Force Awakens
+BB-8|Droid|M|Unknown|Resistance|0|SQ|2015|The Force Awakens
+General Hux|Human|M|Arkanis|First Order|0|SQ|2015|The Force Awakens
+Captain Phasma|Human|F|Parnassos|First Order|0|SQ|2015|The Force Awakens
+Snoke|Strandcast|M|Exegol|First Order,Sith|1|SQ|2015|The Force Awakens
+Rose Tico|Human|F|Hays Minor|Resistance|0|SQ|2017|The Last Jedi
+Amilyn Holdo|Human|F|Gatalenta|New Republic,Resistance|0|IM,SQ|2017|Leia, Princess of Alderaan (novel)
+Qi'ra|Human|F|Corellia|Underworld|0|IM|2018|Solo: A Star Wars Story
+Tobias Beckett|Human|M|Glee Anselm|Underworld|0|IM|2018|Solo: A Star Wars Story
+L3-37|Droid|F|Unknown|None|0|IM|2018|Solo: A Star Wars Story
+Reva Sevander|Human|F|Unknown|Empire|1|CW,IM|2022|Obi-Wan Kenobi
+Cal Kestis|Human|M|Unknown|Jedi|1|CW,IM|2019|Jedi: Fallen Order (game)
+Cere Junda|Human|F|Unknown|Jedi|1|CW,IM|2019|Dark Temple (comic)
+Merrin|Dathomirian|F|Dathomir|Nightsisters|1|IM|2019|Jedi: Fallen Order (game)
+Second Sister|Human|F|Unknown|Jedi,Empire|1|CW,IM|2019|Jedi: Fallen Order (game)
+Darth Revan|Human|M|Unknown|Jedi,Sith|1|OR|2003|Knights of the Old Republic (game)
+Bastila Shan|Human|F|Talravin|Jedi|1|OR|2003|Knights of the Old Republic (game)
+Mara Jade|Human|F|Unknown|Empire,Jedi,Underworld|1|IM,NR|1991|Heir to the Empire (novel)
+Galen Marek|Human|M|Kashyyyk|Sith,Rebellion|1|IM|2008|The Force Unleashed (game)
+Kyle Katarn|Human|M|Sulon|Rebellion,Jedi|1|IM,NR|1995|Dark Forces (game)
+Avar Kriss|Human|F|Unknown|Jedi,Republic|1|HR|2021|Light of the Jedi (novel)
+Raymus Antilles|Human|M|Alderaan|Rebellion|0|IM|1977|A New Hope`;
+const BOUNTY_EPOCH = "2026-12-09"; // Daily Bounty #1. Set this to launch day so numbering starts at #1.
+const BOUNTY_MAX = 8;
+const BOUNTY_PAY = [1000, 800, 650, 500, 400, 300, 200, 100];
+const BOUNTY_CLUES = [3, 5, 7]; // misses before each dossier clue unlocks
+const ERA_NAMES = { OR: "Old Republic", HR: "High Republic", PR: "Prequels", CW: "Clone Wars", IM: "Imperial", NR: "New Republic", SQ: "Sequel" };
+const ERA_ORDER = Object.keys(ERA_NAMES);
+const BROWS = BOUNTY_RAW.trim().split("\n").filter((l) => l && l[0] !== "#").map((l) => {
+  const [n, sp, g, hw, af, fo, er, yr, de] = l.split("|");
+  return { n, sp, g: g === "F" ? "Female" : "Male", hw, af: af.split(","), fo: fo === "1", er: er.split(",").sort((a, b) => ERA_ORDER.indexOf(a) - ERA_ORDER.indexOf(b)), yr: +yr, de, ci: nameIndex.c.get(n) };
+}).filter((r) => r.ci != null);
+const BBY = new Map(BROWS.map((r) => [r.ci, r]));
+const BPOOL = new Set(BROWS.map((r) => r.ci));
+const WHO_BY_NAME = new Map(DATA.who.filter((w) => (w.k || "c") === "c").map((w) => [w.n, w]));
+/* sequel-only characters stay guessable but are left out of the daily rotation, so sequel content stays optional */
+const BTARGETS = BROWS.filter((r) => DATA.chars[r.ci].t !== "S");
+/* fixed rotation: a hand-picked opening run of the best-known characters for launch, then everyone else in a fixed shuffle; no repeats until all have been a target */
+const BOUNTY_OPENERS = ["Yoda", "Han Solo", "Ahsoka Tano", "Boba Fett", "Leia Organa", "Obi-Wan Kenobi", "Din Djarin", "Chewbacca", "Darth Maul", "Padmé Amidala", "Lando Calrissian", "Anakin Skywalker", "Grogu", "Palpatine"];
+const BROTATION = (() => {
+  const open = BOUNTY_OPENERS.map((n) => BTARGETS.find((r) => r.n === n)).filter(Boolean);
+  const rest = shuffle(BTARGETS.filter((r) => !open.includes(r)), rng(20261209));
+  return [...open, ...rest];
+})();
+function bountyNumber() { const p = laDate(); const today = Date.UTC(+p.year, +p.month - 1, +p.day); const [y, m, d] = BOUNTY_EPOCH.split("-").map(Number); return Math.max(1, Math.floor((today - Date.UTC(y, m - 1, d)) / 86400000) + 1); }
+function bountyTarget(num) {
+  let i = (num - 1) % BROTATION.length, t = BROTATION[i];
+  const chars = DATA.who.filter((w) => (w.k || "c") === "c"), whoPick = chars[Math.floor(rng(dayNumber() * 104729 + 3)() * chars.length)];
+  if (num === bountyNumber() && whoPick && whoPick.n === t.n) t = BROTATION[(i + 1) % BROTATION.length]; // don't double up with today's Who Am I
+  return t;
+}
+const bStats = () => Object.assign({ played: 0, won: 0, streak: 0, max: 0, last: 0, dist: [0, 0, 0, 0, 0, 0, 0, 0] }, store.get("bountyStats", {}));
+const bLog = () => store.get("bountyLog", {});
+const gradeFor = (n) => n <= 2 ? "gold" : n <= 4 ? "silver" : "bronze";
+const GRADE_RANK = { bronze: 1, silver: 2, gold: 3 };
+
+function compareBounty(gr, tr) {
+  const set = (a, b) => { const A = new Set(a), hit = b.filter((x) => A.has(x)).length; return hit === 0 ? "n" : hit === a.length && hit === b.length ? "g" : "y"; };
+  const dy = tr.yr - gr.yr;
+  return [
+    { k: "Species", v: gr.sp, s: gr.sp === tr.sp ? "g" : "n" },
+    { k: "Gender", v: gr.g, s: gr.g === tr.g ? "g" : "n" },
+    { k: "Homeworld", v: gr.hw, s: gr.hw === tr.hw ? "g" : "n" },
+    { k: "Force", v: gr.fo ? "Sensitive" : "No", s: gr.fo === tr.fo ? "g" : "n" },
+    { k: "Faction", v: gr.af.join(", "), s: set(gr.af, tr.af) },
+    { k: "Era", v: gr.er.map((e) => ERA_NAMES[e]).join(", "), s: set(gr.er, tr.er) },
+    { k: "Debut", v: String(gr.yr) + (dy > 0 ? " ▲" : dy < 0 ? " ▼" : ""), s: dy === 0 ? "g" : Math.abs(dy) <= 3 ? "y" : "n", dir: Math.sign(dy) },
+    { k: "First seen", v: gr.de, s: gr.de === tr.de ? "g" : "n" }
+  ];
+}
+function bClues(t) {
+  const who = WHO_BY_NAME.get(t.n), words = t.n.split(/\s+/);
+  return [
+    { k: "Debut", v: `${t.de} (${t.yr})` },
+    who ? { k: "Intel", v: who.c[2] } : { k: "Intel", v: `Name has ${words.length} word${words.length > 1 ? "s" : ""} and ${t.n.replace(/[^A-Za-zÀ-ÿ0-9]/g, "").length} letters or digits` },
+    { k: "Initials", v: words.map((w) => w[0]).join(". ") + "." }
+  ];
+}
+
+let B = null;
+function startBounty(practice) {
+  stopTimers();
+  if (practice) {
+    const pool = BROWS.filter((r) => inPool(DATA.chars[r.ci].t)); const list = pool.length ? pool : BTARGETS;
+    B = { practice: true, t: list[Math.floor(Math.random() * list.length)], g: [], done: false, won: false };
+  } else {
+    const num = bountyNumber(), saved = store.get("bounty:" + num, null), t = bountyTarget(num);
+    B = { practice: false, num, t, g: saved ? saved.g.filter((i) => BBY.has(i)) : [], done: !!(saved && saved.done), won: !!(saved && saved.won) };
+  }
+  $("bTitle").textContent = B.practice ? "Practice hunt" : `Daily Bounty #${B.num}`;
+  $("bToast").textContent = ""; $("bToast").className = "toast"; $("bInput").value = ""; closeAc();
+  $("bHelp").open = !store.get("bountySeenHelp", false); store.set("bountySeenHelp", true);
+  warp(); show("bounty"); drawBounty(-1);
+  if (!B.done) $("bInput").focus();
+}
+function bMisses() { return B.g.length - (B.won ? 1 : 0); }
+function drawBounty(fresh) {
+  const left = BOUNTY_MAX - B.g.length;
+  $("bLeft").textContent = B.done ? (B.won ? `Caught in ${B.g.length}` : "Got away") : `${left} guess${left === 1 ? "" : "es"} left`;
+  const misses = bMisses(), clues = bClues(B.t);
+  $("bDossier").innerHTML = clues.map((c, k) => {
+    const open = B.done || misses >= BOUNTY_CLUES[k], justNow = !B.done && misses === BOUNTY_CLUES[k] && fresh >= 0;
+    return open ? `<li class="${justNow ? "reveal" : ""}"><span>${esc(c.k)}</span><div>${esc(c.v)}</div></li>` : `<li class="locked"><span>${esc(c.k)}</span><div>Unlocks after ${BOUNTY_CLUES[k]} misses</div></li>`;
+  }).join("");
+  $("bGuesses").innerHTML = B.g.slice().reverse().map((ci, ri) => {
+    const gr = BBY.get(ci), cmp = compareBounty(gr, B.t), win = ci === B.t.ci, num = B.g.length - ri;
+    return `<div class="gcard${win ? " win" : ""}"><div class="gname"><span>${esc(gr.n)}</span><small>#${num}</small></div><div class="tiles">${cmp.map((c, k) => `<div class="tile ${c.s}" style="animation-delay:${ri === 0 && fresh >= 0 ? k * 70 : 0}ms" aria-label="${esc(c.k)}: ${esc(c.v)}, ${c.s === "g" ? "match" : c.s === "y" ? "partial" : "no match"}"><i>${esc(c.k)}</i><b>${esc(c.v)}</b></div>`).join("")}</div></div>`;
+  }).join("");
+  $("bForm").hidden = B.done;
+  const end = $("bEnd"); end.hidden = !B.done; if (B.done) end.innerHTML = bountyEndHtml(), wireBountyEnd();
+}
+function bountyEndHtml() {
+  const t = B.t, n = B.g.length, grade = B.won ? gradeFor(n) : "miss";
+  const head = B.won ? `Caught in ${n} guess${n > 1 ? "es" : ""}` : "The target got away";
+  const log = bLog(), logCount = Object.keys(log).length;
+  let html = `<div class="panel holo"><div class="caught"><div class="grade ${grade}">${B.won ? grade : "Escaped"}</div><div><h3>${esc(head)}</h3><h2>${esc(t.n)}</h2><p class="muted" style="font-size:14px">${esc(t.sp)} · ${esc(t.hw === "Unknown" ? "homeworld unknown" : t.hw)} · ${esc(t.af.join(", "))} · first seen in ${esc(t.de)} (${t.yr})</p></div></div>`;
+  if (B.practice) html += `<p class="muted">Practice hunts don't count toward your log or streak.</p><div class="row"><button class="btn" type="button" id="bAgain">Another practice hunt</button></div></div>`;
+  else {
+    const st = bStats();
+    html += `<p class="mono" style="color:var(--holo);font-size:14px">${B.won ? `+${BOUNTY_PAY[n - 1]} credits · ` : ""}Bounty Log ${logCount}/${BTARGETS.length} · Streak ${st.streak}</p>`;
+    html += `<div class="share" id="bShareText">${esc(bountyShare())}</div><div class="row"><button class="btn" type="button" id="bCopy">Share result</button><button class="btn ghost" type="button" data-go="bounty-practice">Practice hunt</button></div><p class="countdown" id="bNext"></p></div>`;
+  }
+  return html;
+}
+function wireBountyEnd() {
+  if ($("bAgain")) $("bAgain").onclick = () => startBounty(true);
+  if ($("bCopy")) $("bCopy").onclick = async () => {
+    const txt = bountyShare();
+    try { if (navigator.share && /Mobi|Android|iPhone|iPad/.test(navigator.userAgent)) { await navigator.share({ text: txt }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+    try { await navigator.clipboard.writeText(txt); floatToast("Copied. Paste it anywhere."); }
+    catch (e) { const r = document.createRange(); r.selectNodeContents($("bShareText")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); floatToast("Selected. Copy it from here."); }
+  };
+  if ($("bNext")) $("bNext").textContent = `Next bounty in ${nextIn()}`;
+}
+function nextIn() { const p = laDate(), now = new Date(); const secs = (23 - +p.hour) * 3600 + (59 - now.getMinutes()) * 60 + (59 - now.getSeconds()); return `${Math.floor(secs / 3600)}h ${String(Math.floor(secs % 3600 / 60)).padStart(2, "0")}m`; }
+function bountyShare() {
+  const em = { g: "🟩", y: "🟨", n: "⬛" };
+  const rows = B.g.map((ci) => compareBounty(BBY.get(ci), B.t).map((c) => c.k === "Debut" && c.s !== "g" ? (c.dir > 0 ? "⬆️" : "⬇️") : em[c.s]).join(""));
+  const st = bStats();
+  const line = B.won ? `Caught in ${B.g.length}/${BOUNTY_MAX}${st.streak > 1 ? ` · 🔥${st.streak}` : ""}` : `Got away X/${BOUNTY_MAX}`;
+  return `${PACK.title} · Daily Bounty #${B.num}\n${line}\n${rows.join("\n")}${PACK.shareUrl ? "\n" + PACK.shareUrl : ""}`;
+}
+function bountyGuess(ci) {
+  if (!B || B.done) return;
+  const t = $("bToast"); closeAc();
+  if (B.g.includes(ci)) { t.textContent = `You already tried ${DATA.chars[ci].n}.`; t.className = "toast info"; return; }
+  B.g.push(ci); $("bInput").value = "";
+  const won = ci === B.t.ci;
+  if (won) { B.won = true; B.done = true; } else if (B.g.length >= BOUNTY_MAX) B.done = true;
+  const before = bMisses();
+  if (!B.practice) store.set("bounty:" + B.num, { g: B.g, done: B.done, won: B.won });
+  t.textContent = won ? "" : BOUNTY_CLUES.includes(before) && !B.done ? "Not them. A new clue just unlocked in the dossier." : B.done ? "" : `Not ${DATA.chars[ci].n}.`;
+  t.className = "toast " + (won ? "good" : "bad");
+  if (B.done) finishBounty(); else { sfx.bad(); drawBounty(ci); $("bInput").focus(); }
+}
+function finishBounty() {
+  stopMic();
+  if (!B.practice) {
+    const st = bStats();
+    if (st.last !== B.num) {
+      st.played++;
+      if (B.won) { st.won++; st.streak = st.last === B.num - 1 && st.lastWon ? st.streak + 1 : 1; st.dist[B.g.length - 1]++; } else st.streak = 0;
+      st.max = Math.max(st.max, st.streak); st.last = B.num; st.lastWon = B.won; store.set("bountyStats", st);
+      if (B.won) {
+        const log = bLog(), prev = log[B.t.n], grade = gradeFor(B.g.length);
+        if (!prev || GRADE_RANK[grade] > GRADE_RANK[prev.grade]) log[B.t.n] = { num: B.num, g: B.g.length, grade };
+        store.set("bountyLog", log);
+        unlock("bounty1"); if (B.g.length === 1) unlock("oneshot"); if (st.streak >= 7) unlock("bstreak7"); if (Object.keys(log).length >= 25) unlock("log25");
+      }
+      dailyStreak();
+      addXp(B.won ? BOUNTY_PAY[B.g.length - 1] / 4 : 15, "bounty");
+    }
+  } else addXp(B.won ? BOUNTY_PAY[B.g.length - 1] / 20 : 0, "bounty");
+  drawBounty(B.g[B.g.length - 1]);
+  if (B.won) { sfx.win(); setTimeout(() => burst($("bEnd"), ["#4fe08f", "#ffc94a", "#6fe3ff"], 60), 150); } else sfx.bad();
+  $("bEnd").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+}
+
+/* autocomplete over the guessable roster, names and aliases */
+const BNAMES = BROWS.map((r) => { const c = DATA.chars[r.ci]; return { ci: r.ci, n: c.n, keys: [c.n, ...c.a].map(squash), alias: c.a }; });
+let AC = { items: [], sel: -1 };
+function closeAc() { AC = { items: [], sel: -1 }; $("bAc").hidden = true; $("bAc").innerHTML = ""; $("bInput").setAttribute("aria-expanded", "false"); }
+function renderAc() {
+  const ul = $("bAc");
+  if (!AC.items.length) return closeAc();
+  ul.innerHTML = AC.items.map((it, i) => `<li role="option" id="bAc${i}" data-ci="${it.ci}" aria-selected="${i === AC.sel}"><span>${esc(it.n)}</span>${it.via ? `<small>${esc(it.via)}</small>` : ""}</li>`).join("");
+  ul.hidden = false; $("bInput").setAttribute("aria-expanded", "true");
+}
+$("bInput").addEventListener("input", () => {
+  const q = squash($("bInput").value); if (q.length < 1) return closeAc();
+  const scored = [];
+  for (const it of BNAMES) {
+    if (B && B.g.includes(it.ci)) continue;
+    let best = 99, via = "";
+    it.keys.forEach((k, j) => { const p = k.indexOf(q); if (p < 0) return; const s = (p === 0 ? 0 : 10) + (j === 0 ? 0 : 1); if (s < best) { best = s; via = j === 0 ? "" : it.alias[j - 1]; } });
+    if (best < 99) scored.push({ ci: it.ci, n: it.n, via, s: best - DATA.chars[it.ci].f / 100 });
+  }
+  scored.sort((a, b) => a.s - b.s || a.n.localeCompare(b.n));
+  AC = { items: scored.slice(0, 7), sel: scored.length ? 0 : -1 }; renderAc();
+});
+$("bInput").addEventListener("keydown", (e) => {
+  if ($("bAc").hidden) return;
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); AC.sel = (AC.sel + (e.key === "ArrowDown" ? 1 : -1) + AC.items.length) % AC.items.length; renderAc(); }
+  else if (e.key === "Escape") closeAc();
+});
+$("bAc").addEventListener("mousedown", (e) => { const li = e.target.closest("li[data-ci]"); if (li) { e.preventDefault(); bountyGuess(+li.dataset.ci); } });
+$("bForm").onsubmit = (e) => {
+  e.preventDefault(); if (!B || B.done) return;
+  if (!$("bAc").hidden && AC.sel >= 0 && AC.items[AC.sel]) return bountyGuess(AC.items[AC.sel].ci);
+  const v = $("bInput").value.trim(); if (!v) return;
+  const m = matchName(v, IDX.chars, BPOOL), t = $("bToast");
+  if (m.status === "ok") return bountyGuess(m.idx);
+  if (m.status === "ambiguous") { t.textContent = `Which one? ${m.options.slice(0, 4).map((i) => DATA.chars[i].n).join(", ")}`; t.className = "toast info"; return; }
+  const other = matchName(v, IDX.chars);
+  t.textContent = other.status === "ok" ? `${DATA.chars[other.idx].n} isn't on the bounty roster yet. Pick someone from the list.` : `No match for "${v}". Pick someone from the list.`;
+  t.className = "toast bad"; shake($("bInput"));
+};
+document.addEventListener("click", (e) => { if (!e.target.closest(".ac")) closeAc(); });
+
+/* home hero and log */
+function renderBountyHome() {
+  const num = bountyNumber(), saved = store.get("bounty:" + num, null), st = bStats(), log = bLog();
+  $("bHomeLabel").textContent = `Daily Bounty #${num}`;
+  $("bCountdown").textContent = `Next in ${nextIn()}`;
+  const streak = st.lastWon && st.last >= num - 1 ? st.streak : 0;
+  $("bHomeStreak").textContent = streak; $("bHomeLog").textContent = `${Object.keys(log).length}/${BTARGETS.length}`;
+  const go = $("bHomeGo"), s = $("bHomeSt");
+  s.classList.toggle("done", !!(saved && saved.done));
+  if (saved && saved.done) { go.textContent = "See today's result"; s.textContent = saved.won ? `Caught in ${saved.g.length}. Next target in ${nextIn()}.` : `It got away. Next target in ${nextIn()}.`; }
+  else if (saved && saved.g.length) { go.textContent = "Resume the hunt"; s.textContent = `${BOUNTY_MAX - saved.g.length} guesses left.`; }
+  else { go.textContent = "Start today's hunt"; s.textContent = "A new target every day at midnight Pacific."; }
+}
+$("bHomeGo").onclick = () => startBounty(false);
+function renderLog() {
+  const st = bStats(), log = bLog(), got = Object.keys(log).length;
+  $("logIntro").textContent = `${got} of ${BTARGETS.length} characters collected. Catch each day's bounty to add it.`;
+  $("logBar").style.width = (100 * got / BTARGETS.length) + "%";
+  const golds = Object.values(log).filter((x) => x.grade === "gold").length;
+  $("logStats").innerHTML = [["Played", st.played], ["Caught", st.played ? Math.round(100 * st.won / st.played) + "%" : "–"], ["Streak", st.lastWon && st.last >= bountyNumber() - 1 ? st.streak : 0], ["Best streak", st.max], ["Gold entries", golds], ["Collected", got]].map(([k, v]) => `<div><b>${v}</b><span>${k}</span></div>`).join("");
+  const top = Math.max(1, ...st.dist), today = store.get("bounty:" + bountyNumber(), null), mine = today && today.won ? today.g.length : 0;
+  $("logDist").innerHTML = st.dist.map((v, i) => `<div><span>${i + 1}</span><i class="${mine === i + 1 ? "me" : ""}" style="width:${Math.max(8, 100 * v / top)}%">${v}</i></div>`).join("");
+  const sorted = BTARGETS.slice().sort((a, b) => (log[b.n] ? 1 : 0) - (log[a.n] ? 1 : 0) || (log[a.n] && log[b.n] ? log[b.n].num - log[a.n].num : 0));
+  $("logGrid").innerHTML = sorted.map((r) => { const e = log[r.n]; return e ? `<div class="log-card"><em class="${e.grade}" title="${e.grade}"></em><b>${esc(r.n)}</b><span>${esc(r.sp)} · ${esc(r.hw)}</span><span>Bounty #${e.num} · ${e.g} guess${e.g > 1 ? "es" : ""}</span></div>` : `<div class="log-card locked"><b>Unknown target</b><span>Not caught yet</span></div>`; }).join("");
+}
+
 /* ===== VOICE INPUT ===== */
 let DICT = null, micOwner = null;
-const MICS = { dc: ["dcMic", "dcInput"], n: ["nMic", "nInput"], w: ["wMic", "wInput"], d: ["dMic", "dInput"] };
+const MICS = { dc: ["dcMic", "dcInput"], n: ["nMic", "nInput"], w: ["wMic", "wInput"], d: ["dMic", "dInput"], b: ["bMic", "bInput"] };
 function stopMic() { if (DICT && micOwner) DICT.stop().catch(() => {}); }
 function setMic() { for (const [k, [b]] of Object.entries(MICS)) { $(b).setAttribute("aria-pressed", micOwner === k); $(b).textContent = micOwner === k ? "STOP" : "MIC"; } }
 (async function initMic() {
@@ -1382,7 +1852,7 @@ function setMic() { for (const [k, [b]] of Object.entries(MICS)) { $(b).setAttri
     d.onFinal(({ text }) => {
       const t = (text || "").trim(); if (!t || !micOwner) return;
       if (micOwner === "n") { $("nInput").value = ""; nameSpoken(t); }
-      else { const form = { dc: "dcForm", w: "wForm", d: "dForm" }[micOwner]; $(MICS[micOwner][1]).value = t; $(form).requestSubmit(); }
+      else { const form = { dc: "dcForm", w: "wForm", d: "dForm", b: "bForm" }[micOwner]; $(MICS[micOwner][1]).value = t; $(form).requestSubmit(); }
     });
     d.onState(({ state: st }) => { if (st !== "listening") { micOwner = null; setMic(); } });
   } catch (e) {}

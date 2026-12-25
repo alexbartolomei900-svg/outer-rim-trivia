@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#050914">
-<meta name="description" content="Guess the daily mystery Star Wars character in eight tries and collect every one you catch. Plus Deep Cuts, Name 'Em All, Survival, Who Am I and live duels.">
+<meta name="description" content="Guess the daily mystery Star Wars character in eight tries and collect every one you catch. Plus Deep Cuts, Name 'Em All, Survival and Who Am I.">
 <title>Outer Rim Trivia</title>
 <meta property="og:type" content="website">
 <meta property="og:title" content="Outer Rim Trivia: Daily Bounty">
@@ -347,7 +347,7 @@ body.no-net [data-board], body.no-net #rBoard, body.no-net #liveCard { display: 
       <h3>More daily challenges</h3>
       <div class="daily-row">
         <button class="daily" type="button" id="dailyDeep"><span class="t">Deep Cuts</span><span class="s">7 prompts. Rare answers win.</span><span class="st" id="dailyDeepSt">Play today's</span></button>
-        <button class="daily" type="button" id="dailyWho"><span class="t">Who Am I?</span><span class="s">One mystery character a day.</span><span class="st" id="dailyWhoSt">Play today's</span></button>
+        <button class="daily" type="button" id="dailyWho"><span class="t">Who Am I?</span><span class="s">Four clues. Fewer clues, more points.</span><span class="st" id="dailyWhoSt">Play today's</span></button>
       </div>
     </div>
     <div class="modes">
@@ -383,7 +383,7 @@ body.no-net [data-board], body.no-net #rBoard, body.no-net #liveCard { display: 
       <p class="prompt" id="dcPrompt"></p>
       <p class="muted" style="font-size:14px">One answer. The fewer players who think of it, the more it's worth.</p>
       <div class="legend" id="dcLegend"></div>
-      <form id="dcForm" autocomplete="off" class="inrow"><input class="answer" id="dcInput" type="text" placeholder="Your answer" autocapitalize="words" spellcheck="false" enterkeyhint="send" aria-label="Your answer"><button class="mic" id="dcMic" type="button" aria-pressed="false" hidden>MIC</button></form>
+      <form id="dcForm" autocomplete="off" class="inrow"><input autocorrect="off" class="answer" id="dcInput" type="text" placeholder="Your answer" autocapitalize="words" spellcheck="false" enterkeyhint="send" aria-label="Your answer"><button class="mic" id="dcMic" type="button" aria-pressed="false" hidden>MIC</button></form>
       <div class="toast" id="dcToast" role="status" aria-live="polite"></div>
       <div id="dcTier"></div>
     </div>
@@ -410,7 +410,7 @@ body.no-net [data-board], body.no-net #rBoard, body.no-net #liveCard { display: 
   <section class="screen" id="s-name-play">
     <div class="hud"><div><b id="nCount">0</b><span>Named</span></div><div><b id="nClock">1:00</b><span>Time</span></div><div><b id="nBest">0</b><span>Best</span></div></div>
     <div class="saber" id="nBar"><i></i></div>
-    <form id="nForm" autocomplete="off" class="inrow"><input class="answer" id="nInput" type="text" placeholder="Type a name and press Enter" autocapitalize="words" spellcheck="false" enterkeyhint="send" aria-label="Name"><button class="mic" id="nMic" type="button" aria-pressed="false" hidden>MIC</button></form>
+    <form id="nForm" autocomplete="off" class="inrow"><input autocorrect="off" class="answer" id="nInput" type="text" placeholder="Type a name and press Enter" autocapitalize="words" spellcheck="false" enterkeyhint="send" aria-label="Name"><button class="mic" id="nMic" type="button" aria-pressed="false" hidden>MIC</button></form>
     <div class="toast" id="nToast" role="status" aria-live="polite"></div>
     <div class="named" id="nList"></div>
     <button class="btn ghost" type="button" id="nStop">I'm done</button>
@@ -466,7 +466,7 @@ body.no-net [data-board], body.no-net #rBoard, body.no-net #liveCard { display: 
   <section class="screen" id="s-who-play">
     <div class="hud"><div><b id="wScore">0</b><span>Score</span></div><div><b id="wRound">1/5</b><span>Round</span></div><div><b id="wWorth">400</b><span>Worth</span></div></div>
     <ol class="clues" id="wClues"></ol>
-    <form id="wForm" autocomplete="off" class="inrow"><input class="answer" id="wInput" type="text" placeholder="Who am I?" autocapitalize="words" spellcheck="false" enterkeyhint="send" aria-label="Your guess"><button class="mic" id="wMic" type="button" aria-pressed="false" hidden>MIC</button></form>
+    <form id="wForm" autocomplete="off" class="inrow"><input autocorrect="off" class="answer" id="wInput" type="text" placeholder="Who am I?" autocapitalize="words" spellcheck="false" enterkeyhint="send" aria-label="Your guess"><button class="mic" id="wMic" type="button" aria-pressed="false" hidden>MIC</button></form>
     <div class="toast" id="wToast" role="status" aria-live="polite"></div>
     <div class="row"><button class="btn ghost" type="button" id="wMore">Next clue</button><button class="btn ghost" type="button" id="wSkip">Give up</button></div>
     <button class="btn" type="button" id="wNext" hidden>Next</button>
@@ -488,7 +488,7 @@ body.no-net [data-board], body.no-net #rBoard, body.no-net #liveCard { display: 
     <div class="hud"><div><b id="dCount">0</b><span>Your names</span></div><div><b id="dClock">15</b><span>Seconds</span></div><div><b id="dBotCount">0</b><span id="dBotName">Droid</span></div></div>
     <div class="saber" id="dBar"><i></i></div>
     <div class="panel"><div class="duel-log" id="dLog"></div></div>
-    <form id="dForm" autocomplete="off" class="inrow"><input class="answer" id="dInput" type="text" placeholder="Your turn" autocapitalize="words" spellcheck="false" enterkeyhint="send" aria-label="Your name"><button class="mic" id="dMic" type="button" aria-pressed="false" hidden>MIC</button></form>
+    <form id="dForm" autocomplete="off" class="inrow"><input autocorrect="off" class="answer" id="dInput" type="text" placeholder="Your turn" autocapitalize="words" spellcheck="false" enterkeyhint="send" aria-label="Your name"><button class="mic" id="dMic" type="button" aria-pressed="false" hidden>MIC</button></form>
     <div class="toast" id="dToast" role="status" aria-live="polite"></div>
     <button class="btn ghost" type="button" id="dQuit">Concede</button>
   </section>
@@ -542,20 +542,21 @@ body.no-net [data-board], body.no-net #rBoard, body.no-net #liveCard { display: 
   <!-- DAILY BOUNTY PLAY -->
   <section class="screen" id="s-bounty">
     <div class="eyebrow"><span id="bTitle">Daily Bounty #1</span><span id="bLeft">8 guesses left</span></div>
+    <div id="bEnd" hidden></div>
     <div class="panel holo">
-      <h3>Target dossier</h3>
-      <ul class="dossier" id="bDossier"></ul>
       <form id="bForm" autocomplete="off" class="inrow">
-        <div class="ac" style="flex:1;min-width:0"><input class="answer" id="bInput" type="text" placeholder="Guess a character" autocapitalize="words" spellcheck="false" enterkeyhint="send" aria-label="Guess a character" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="bAc"><ul class="ac-list" id="bAc" role="listbox" hidden></ul></div>
+        <div class="ac" style="flex:1;min-width:0"><input autocorrect="off" class="answer" id="bInput" type="text" placeholder="Guess a character" autocapitalize="words" spellcheck="false" enterkeyhint="send" aria-label="Guess a character" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="bAc"><ul class="ac-list" id="bAc" role="listbox" hidden></ul></div>
         <button class="mic" id="bMic" type="button" aria-pressed="false" hidden>MIC</button>
       </form>
       <div class="toast" id="bToast" role="status" aria-live="polite"></div>
-      <div class="bounty-legend"><span><i style="background:color-mix(in srgb, var(--good) 30%, var(--panel));border-color:var(--good)"></i>✓ Match</span><span><i style="background:color-mix(in srgb, var(--accent) 26%, var(--panel));border-color:var(--accent)"></i>~ Close: some overlap, or debut within 3 years</span><span><i style="background:color-mix(in srgb, var(--bad) 12%, var(--panel));border-color:var(--bad)"></i>✗ No match</span><span>▲ the target debuted later, ▼ earlier</span></div>
+      <div class="guesses" id="bGuesses"></div>
+      <h3>Target dossier</h3>
+      <ul class="dossier" id="bDossier"></ul>
     </div>
-    <div id="bEnd" hidden></div>
-    <div class="guesses" id="bGuesses"></div>
     <details class="panel" id="bHelp">
       <summary><h3>How it works</h3></summary>
+      <div class="bounty-legend"><span><i style="background:color-mix(in srgb, var(--good) 30%, var(--panel));border-color:var(--good)"></i>✓ Match</span><span><i style="background:color-mix(in srgb, var(--accent) 26%, var(--panel));border-color:var(--accent)"></i>~ Close: some overlap, or debut within 3 years</span><span><i style="background:color-mix(in srgb, var(--bad) 12%, var(--panel));border-color:var(--bad)"></i>✗ No match</span><span>▲ the target debuted later, ▼ earlier</span><span><i style="border-style:dashed;border-color:var(--line-strong)"></i>Homeworld unknown</span></div>
+
       <p class="muted" style="font-size:15px">Guess any character from the list. Each guess compares eight traits with today's target. Green is an exact match. Yellow means part of it matches, like sharing one faction or era, or a debut within three years. Arrows tell you whether the target debuted later or earlier. After 3, 5 and 7 misses the dossier unlocks a clue. Catch the target in 1 or 2 guesses for a gold entry in your Bounty Log, 3 or 4 for silver, and 5 to 8 for bronze.</p>
       <p class="muted" style="font-size:15px">Debut is the year of the character's first appearance in a film, series, game, novel or comic. Droid gender follows how the droid is programmed.</p>
     </details>
@@ -890,7 +891,7 @@ function renderHome() {
   });
   $("poolCount").textContent = `${DATA.chars.filter((c) => inPool(c.t)).length} characters · ${DATA.trivia.filter((q) => allIn(q.t)).length} questions`;
   document.querySelectorAll("[data-best]").forEach((el) => { const v = prof.best["top:" + el.dataset.best]; el.textContent = v ? `BEST ${v}` : ""; });
-  const n = dayNumber(); $("dayLabel").textContent = "More daily challenges";
+  const n = dayNumber(); $("dayLabel").textContent = "";
   const dd = store.get("dc:" + n, null), dw = store.get("dw:" + n, null);
   $("dailyDeep").classList.toggle("done", !!dd); $("dailyDeepSt").textContent = dd ? `Done · ${dd.score}/700` : "Play today's";
   $("dailyWho").classList.toggle("done", !!dw); $("dailyWhoSt").textContent = dw ? (dw.solved ? `Solved on clue ${dw.clue}` : "Missed it") : "Play today's";
@@ -902,7 +903,7 @@ function tickCountdown() {
   if ($("bCountdown")) $("bCountdown").textContent = `Next in ${nextIn()}`;
 }
 let lastBountyNo = null;
-function homeTick() { if (!$("s-home").classList.contains("active")) return; const n = typeof bountyNumber === "function" ? bountyNumber() : 0; if (lastBountyNo !== null && n !== lastBountyNo) renderHome(); else tickCountdown(); lastBountyNo = n; }
+function homeTick() { if (!$("s-home").classList.contains("active")) return; const n = typeof bountyNumber === "function" ? bountyNumber() : 0; if (lastBountyNo !== null && n !== lastBountyNo) renderHome(); else { tickCountdown(); if (typeof renderBountyHome === "function") renderBountyHome(); } lastBountyNo = n; }
 setInterval(homeTick, 30000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) homeTick(); });
 function saveSources() { store.set("sources", [...state.sources].join("")); }
@@ -1505,7 +1506,7 @@ function renderProfile() {
   $("rankBadge").innerHTML = badgeSvg(lvl); $("pRank").textContent = r[0];
   $("pXp").textContent = next ? `${prof.xp} XP · ${next[1] - prof.xp} to ${next[0]}` : `${prof.xp} XP · highest rank`;
   $("pXpBar").style.width = (next ? (prof.xp - r[1]) / (next[1] - r[1]) * 100 : 100) + "%";
-  $("pStats").innerHTML = [["Games", prof.games], ["Correct answers", prof.correct], ["Names given", prof.named], ["Daily streak", prof.streak], ["Achievements", Object.keys(prof.ach).length + "/" + ACH.length], ["Best survival", prof.best["top:survival"] || 0]].map(([k, v]) => `<div><b>${v}</b><span>${k}</span></div>`).join("");
+  $("pStats").innerHTML = [["Games", prof.games], ["Correct answers", prof.correct], ["Names given", prof.named], ["Daily streak", prof.streak], ["Achievements", Object.keys(prof.ach).length + "/" + ACH.filter(([id]) => NET.status !== "off" || !["live", "board"].includes(id) || prof.ach[id]).length], ["Best survival", prof.best["top:survival"] || 0]].map(([k, v]) => `<div><b>${v}</b><span>${k}</span></div>`).join("");
   $("pAch").innerHTML = ACH.filter(([id]) => NET.status !== "off" || !["live", "board"].includes(id) || prof.ach[id]).map(([id, n, d]) => `<div class="${prof.ach[id] ? "got" : ""}"><b>${esc(n)}</b><span>${esc(d)}</span></div>`).join("");
 }
 
@@ -1659,11 +1660,12 @@ const WHO_BY_NAME = new Map(DATA.who.filter((w) => (w.k || "c") === "c").map((w)
 /* sequel-only characters stay guessable but are left out of the daily rotation, so sequel content stays optional */
 const BTARGETS = BROWS.filter((r) => DATA.chars[r.ci].t !== "S");
 /* fixed rotation: a hand-picked opening run of the best-known characters for launch, then everyone else in a fixed shuffle; no repeats until all have been a target */
-const BOUNTY_OPENERS = ["Yoda", "Han Solo", "Ahsoka Tano", "Boba Fett", "Leia Organa", "Obi-Wan Kenobi", "Din Djarin", "Chewbacca", "Darth Maul", "Padmé Amidala", "Lando Calrissian", "Anakin Skywalker", "Grogu", "Palpatine"];
+/* the fixed order of daily targets. Never reorder or remove names: that would change past and current days. New characters go at the end. */
+const BOUNTY_ORDER = ["Din Djarin", "Leia Organa", "Obi-Wan Kenobi", "Chewbacca", "Yoda", "Anakin Skywalker", "Lando Calrissian", "Padmé Amidala", "Ahsoka Tano", "Grogu", "Boba Fett", "Han Solo", "Darth Maul", "Palpatine", "Syril Karn", "Finis Valorum", "Avar Kriss", "Beru Lars", "Sabine Wren", "Quinlan Vos", "Cere Junda", "Wicket", "Chopper", "Satine Kryze", "Depa Billaba", "Sebulba", "Yaddle", "Wedge Antilles", "Hera Syndulla", "Galen Erso", "General Grievous", "Cassian Andor", "L3-37", "Luthen Rael", "Poggle the Lesser", "Nute Gunray", "Pre Vizsla", "IG-11", "Asajj Ventress", "Dengar", "Owen Lars", "Captain Rex", "Shaak Ti", "Barriss Offee", "Darth Revan", "Zam Wesell", "Raymus Antilles", "Chirrut Îmwe", "Watto", "Admiral Ackbar", "Mas Amedda", "K-2SO", "Moff Gideon", "Mara Jade", "Orson Krennic", "Bossk", "Baze Malbus", "Count Dooku", "Mon Mothma", "Bib Fortuna", "Fennec Shand", "Greedo", "Greef Karga", "Jabba the Hutt", "Jango Fett", "Ezra Bridger", "Omega", "Tarfful", "Bail Organa", "Cal Kestis", "Echo", "Lama Su", "The Armorer", "Merrin", "Ki-Adi-Mundi", "Reva Sevander", "Captain Tarpals", "Hunter", "Luminara Unduli", "IG-88", "Saesee Tiin", "Bastila Shan", "Kit Fisto", "Crosshair", "Aayla Secura", "R2-D2", "Cara Dune", "Cad Bane", "Grand Admiral Thrawn", "Luke Skywalker", "Tech", "Saw Gerrera", "Savage Opress", "Bo-Katan Kryze", "Nien Nunb", "Qui-Gon Jinn", "Agent Kallus", "Garazeb Orrelios", "Qi'ra", "Grand Inquisitor", "Plo Koon", "Admiral Piett", "Galen Marek", "Fives", "Tobias Beckett", "Kanan Jarrus", "Mother Talzin", "Second Sister", "Mace Windu", "Jar Jar Binks", "Wrecker", "Kyle Katarn", "Hondo Ohnaka", "Jyn Erso", "Commander Cody", "Kuiil", "Bodhi Rook", "Grand Moff Tarkin", "C-3PO"];
 const BROTATION = (() => {
-  const open = BOUNTY_OPENERS.map((n) => BTARGETS.find((r) => r.n === n)).filter(Boolean);
-  const rest = shuffle(BTARGETS.filter((r) => !open.includes(r)), rng(20261209));
-  return [...shuffle(open, rng(1977)), ...rest];
+  const byName = new Map(BTARGETS.map((r) => [r.n, r]));
+  const listed = BOUNTY_ORDER.map((n) => byName.get(n)).filter(Boolean);
+  return [...listed, ...BTARGETS.filter((r) => !BOUNTY_ORDER.includes(r.n))];
 })();
 function bountyNumber() { const p = laDate(); const today = Date.UTC(+p.year, +p.month - 1, +p.day); const [y, m, d] = BOUNTY_EPOCH.split("-").map(Number); return Math.max(1, Math.floor((today - Date.UTC(y, m - 1, d)) / 86400000) + 1); }
 /* the day's target, avoiding that day's Who Am I character; a skipped target moves to the next day, so nothing repeats back to back */
@@ -1713,11 +1715,12 @@ let B = null;
 function startBounty(practice) {
   stopTimers();
   if (practice) {
-    const pool = BROWS.filter((r) => inPool(DATA.chars[r.ci].t)); const list = pool.length ? pool : BTARGETS;
+    const today = bountyTarget(bountyNumber()).n, pool = BROWS.filter((r) => inPool(DATA.chars[r.ci].t) && r.n !== today); const list = pool.length ? pool : BTARGETS.filter((r) => r.n !== today);
     B = { practice: true, t: list[Math.floor(Math.random() * list.length)], g: [], done: false, won: false };
   } else {
     const num = bountyNumber(), saved = store.get("bounty:" + num, null), t = bountyTarget(num);
-    B = { practice: false, num, t, g: saved ? saved.g.filter((i) => BBY.has(i)) : [], done: !!(saved && saved.done), won: !!(saved && saved.won) };
+    const g = saved ? saved.g.map((x) => typeof x === "number" ? x : nameIndex.c.get(x)).filter((i) => BBY.has(i)) : [];
+    B = { practice: false, num, t, g, done: !!(saved && saved.done), won: !!(saved && saved.won) };
   }
   $("bTitle").textContent = B.practice ? "Practice hunt" : `Daily Bounty #${B.num}`;
   $("bToast").textContent = ""; $("bToast").className = "toast"; $("bInput").value = ""; closeAc();
@@ -1731,10 +1734,11 @@ function drawBounty(fresh) {
   const left = BOUNTY_MAX - B.g.length;
   $("bLeft").textContent = B.done ? (B.won ? `Caught in ${B.g.length}` : "Got away") : `${left} guess${left === 1 ? "" : "es"} left`;
   const misses = bMisses(), clues = bClues(B.t);
-  $("bDossier").innerHTML = clues.map((c, k) => {
+  const nextLock = BOUNTY_CLUES.find((m, k) => !(B.done || misses >= m));
+  $("bDossier").innerHTML = clues.filter((c, k) => B.done || misses >= BOUNTY_CLUES[k]).map((c) => { const k = clues.indexOf(c);
     const open = B.done || misses >= BOUNTY_CLUES[k], justNow = !B.done && misses === BOUNTY_CLUES[k] && fresh >= 0;
-    return open ? `<li class="${justNow ? "reveal" : ""}"><span>${esc(c.k)}</span><div>${esc(c.v)}</div></li>` : `<li class="locked"><span>${esc(c.k)}</span><div>Unlocks after ${BOUNTY_CLUES[k]} misses</div></li>`;
-  }).join("");
+    return `<li class="${justNow ? "reveal" : ""}"><span>${esc(c.k)}</span><div>${esc(c.v)}</div></li>`;
+  }).join("") + (nextLock ? `<li class="locked"><span>Next clue</span><div>after ${nextLock} misses (${nextLock - misses} to go)</div></li>` : "");
   $("bGuesses").innerHTML = B.g.slice().reverse().map((ci, ri) => {
     const gr = BBY.get(ci), cmp = compareBounty(gr, B.t), win = ci === B.t.ci, num = B.g.length - ri;
     return `<div class="gcard${win ? " win" : ""}"><div class="gname"><span>${esc(gr.n)}</span><small>#${num}</small></div><div class="tiles">${cmp.map((c, k) => `<div class="tile ${c.s}" style="animation-delay:${ri === 0 && fresh >= 0 ? k * 70 : 0}ms" ><i>${esc(c.k)}</i><b>${esc(c.v)}</b><span class="sr">, ${c.s === "g" ? "match" : c.s === "y" ? "close" : c.s === "u" ? "unknown" : "no match"}</span></div>`).join("")}</div></div>`;
@@ -1781,12 +1785,12 @@ function bountyGuess(ci) {
   const won = ci === B.t.ci;
   if (won) { B.won = true; B.done = true; } else if (B.g.length >= BOUNTY_MAX) B.done = true;
   const before = bMisses();
-  if (!B.practice) store.set("bounty:" + B.num, { g: B.g, done: B.done, won: B.won });
+  if (!B.practice) store.set("bounty:" + B.num, { g: B.g.map((i) => DATA.chars[i].n), done: B.done, won: B.won });
   const cmp = compareBounty(BBY.get(ci), B.t), hits = cmp.filter((c) => c.s === "g").length, close = cmp.filter((c) => c.s === "y").length;
   const sum = `Not ${DATA.chars[ci].n}. ${hits} trait${hits === 1 ? "" : "s"} match${hits === 1 ? "es" : ""}${close ? `, ${close} close` : ""}.`;
   t.textContent = won || B.done ? "" : BOUNTY_CLUES.includes(before) ? `${sum} A new clue unlocked in the dossier.` : sum;
   t.className = "toast " + (won ? "good" : "bad");
-  if (B.done) finishBounty(); else { sfx.bad(); drawBounty(ci); $("bInput").focus(); }
+  if (B.done) finishBounty(); else { sfx.bad(); drawBounty(ci); if (!matchMedia("(pointer: coarse)").matches) $("bInput").focus(); else $("bInput").blur(); }
 }
 function finishBounty() {
   stopMic();
@@ -1807,6 +1811,8 @@ function finishBounty() {
     }
   } else addXp(B.won ? BOUNTY_PAY[B.g.length - 1] / 20 : 0, "bounty");
   drawBounty(B.g[B.g.length - 1]);
+  $("bToast").textContent = B.won ? `Caught ${B.t.n} in ${B.g.length}.` : `It got away. The target was ${B.t.n}.`; $("bToast").className = "toast " + (B.won ? "good" : "bad");
+  const endHead = $("bEnd").querySelector("h2"); if (endHead) { endHead.setAttribute("tabindex", "-1"); endHead.focus({ preventScroll: true }); }
   if (B.won) { sfx.win(); setTimeout(() => burst($("bEnd"), ["#4fe08f", "#ffc94a", "#6fe3ff"], 60), 150); } else sfx.bad();
   $("bEnd").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
 }
@@ -1828,7 +1834,7 @@ $("bInput").addEventListener("input", () => {
     if (B && B.g.includes(it.ci)) continue;
     let best = 99, via = "";
     it.keys.forEach((k, j) => { const p = k.indexOf(q); if (p < 0) return; const s = (p === 0 ? 0 : 10) + (j === 0 ? 0 : 1); if (s < best) { best = s; via = j === 0 ? "" : it.alias[j - 1]; } });
-    if (best < 99) scored.push({ ci: it.ci, n: it.n, via, s: best - DATA.chars[it.ci].f / 100 });
+    if (best < 99) scored.push({ ci: it.ci, n: it.n, via, prefix: best < 10, s: best - DATA.chars[it.ci].f / 100 });
   }
   scored.sort((a, b) => a.s - b.s || a.n.localeCompare(b.n));
   AC = { items: scored.slice(0, 5), sel: scored.length ? 0 : -1, moved: false }; renderAc();
@@ -1843,7 +1849,7 @@ $("bAc").addEventListener("click", (e) => { const li = e.target.closest("li[data
 $("bInput").addEventListener("blur", () => setTimeout(() => { if (!$("bForm").contains(document.activeElement)) closeAc(); }, 150));
 $("bForm").onsubmit = (e) => {
   e.preventDefault(); if (!B || B.done) return;
-  if (!$("bAc").hidden && AC.moved && AC.items[AC.sel]) return bountyGuess(AC.items[AC.sel].ci);
+  if (!$("bAc").hidden && AC.items[AC.sel] && (AC.moved || (AC.sel === 0 && AC.items[0].prefix && squash($("bInput").value).length >= 3))) return bountyGuess(AC.items[AC.sel].ci);
   const v = $("bInput").value.trim(), t = $("bToast"); if (!v) return;
   // a name typed in full (or a known nickname) wins, even if it isn't on the roster
   const exact = matchName(v, IDX.chars);
@@ -1851,6 +1857,7 @@ $("bForm").onsubmit = (e) => {
     if (BPOOL.has(exact.idx)) return bountyGuess(exact.idx);
     t.textContent = `${DATA.chars[exact.idx].n} isn't on the bounty roster. Your guess wasn't used.`; t.className = "toast info"; return;
   }
+  if (exact.status === "ok" && !BPOOL.has(exact.idx) && squash(v).length >= 4) { t.textContent = `Did you mean ${DATA.chars[exact.idx].n}? They aren't on the bounty roster. Your guess wasn't used.`; t.className = "toast info"; return; }
   const m = squash(v).length >= 4 ? matchName(v, IDX.chars, BPOOL) : { status: "none" };
   if (m.status === "ok") {
     // a close spelling: confirm before it costs a guess
@@ -1875,6 +1882,7 @@ function renderBountyHome() {
   if (saved && saved.done) { go.textContent = "See today's result"; s.textContent = saved.won ? `Caught in ${saved.g.length}. Next target in ${nextIn()}.` : `It got away. Next target in ${nextIn()}.`; }
   else if (saved && saved.g.length) { go.textContent = "Resume the hunt"; s.textContent = `${BOUNTY_MAX - saved.g.length} guesses left.`; }
   else { go.textContent = "Start today's hunt"; s.textContent = "A new target every day at midnight Pacific."; }
+  if (num > 1) { const y = store.get("bounty:" + (num - 1), null); s.textContent += ` Yesterday's target was ${bountyTarget(num - 1).n}${y && y.done ? (y.won ? ", and you caught them." : ".") : "."}`; }
 }
 $("bHomeGo").onclick = () => startBounty(false);
 function renderLog() {
@@ -1926,6 +1934,7 @@ function setMic() { for (const [k, [b]] of Object.entries(MICS)) { $(b).setAttri
 /* ===== init ===== */
 if (!SHOW_AD_SLOTS) document.querySelectorAll("[data-ad]").forEach((a) => a.remove());
 renderSound(); renderHome();
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 </script>
 </body>
 </html>

@@ -14,5 +14,5 @@ self.addEventListener("fetch", (e) => {
     e.respondWith(Promise.race([net, slow]).catch(() => home ? caches.match("index.html") : caches.match(req).then((hit) => hit || caches.match("index.html"))));
     return;
   }
-  e.respondWith(caches.match(req).then((hit) => hit || fetch(req).then((r) => { if ((r.ok || r.type === "opaque") && (req.url.startsWith(self.location.origin) || req.url.includes("fonts.g"))) { const copy = r.clone(); caches.open(VERSION).then((c) => c.put(req, copy)); } return r; })));
+  e.respondWith(caches.match(req).then((hit) => hit || fetch(req).then((r) => { if (r.ok && (req.url.startsWith(self.location.origin) || req.url.includes("fonts.g"))) { const copy = r.clone(); caches.open(VERSION).then((c) => c.put(req, copy)); } return r; })));
 });

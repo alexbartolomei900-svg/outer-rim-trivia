@@ -18,7 +18,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@500;600;700;800&family=Barlow:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@500;600;700;800&family=Barlow:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet" crossorigin="anonymous">
 <style>
 :root {
   /* Layout: one phone-first column over a live starfield; every screen is a stack of holo panels. */
@@ -343,7 +343,7 @@ body.no-net [data-board], body.no-net #rBoard, body.no-net #liveCard { display: 
       </div>
     </div>
     <div class="panel more-dailies">
-      <div class="eyebrow"><span id="dayLabel">Transmission #1</span><span class="countdown" id="countdown"></span></div>
+      <div class="eyebrow" hidden><span id="dayLabel"></span><span class="countdown" id="countdown"></span></div>
       <h3>More daily challenges</h3>
       <div class="daily-row">
         <button class="daily" type="button" id="dailyDeep"><span class="t">Deep Cuts</span><span class="s">7 prompts. Rare answers win.</span><span class="st" id="dailyDeepSt">Play today's</span></button>
@@ -570,6 +570,13 @@ body.no-net [data-board], body.no-net #rBoard, body.no-net #liveCard { display: 
     <div class="panel"><div class="xpbar"><i id="logBar" style="width:0%"></i></div><div class="stat-grid" id="logStats"></div></div>
     <div class="panel"><h3>Guess distribution</h3><div class="dist" id="logDist"></div></div>
     <div class="panel"><h3>Collection</h3><div class="log-grid" id="logGrid"></div><p class="muted" style="font-size:14px">Only daily bounties count toward your log, and it's saved on this device. When a target comes around again, you can upgrade its entry.</p></div>
+    <details class="panel" id="logBackup">
+      <summary><h3>Back up or move your log</h3></summary>
+      <p class="muted" style="font-size:15px">Your log lives in this browser only. Copy this code somewhere safe, or paste it into the same box on another device or browser (an iPhone Home Screen app counts as a separate browser).</p>
+      <textarea class="field" id="backupCode" rows="3" spellcheck="false" autocorrect="off" aria-label="Backup code"></textarea>
+      <div class="row"><button class="btn ghost" type="button" id="backupCopy">Copy my code</button><button class="btn ghost" type="button" id="backupLoad">Restore from code</button></div>
+      <p class="muted" id="backupNote" role="status" style="font-size:14px"></p>
+    </details>
     <div class="row"><button class="btn ghost" type="button" data-go="home">Home</button><button class="btn" type="button" data-go="bounty">Today's bounty</button></div>
   </section>
 
@@ -829,7 +836,7 @@ document.addEventListener("click", (e) => { const b = e.target.closest("[data-go
 $("homeBtn").onclick = () => go("home");
 $("rankBtn").onclick = () => go("profile");
 $("soundBtn").onclick = () => { state.sound = !state.sound; store.set("sound", state.sound); renderSound(); if (state.sound) sfx.tick(); };
-function renderSound() { const b = $("soundBtn"); b.textContent = state.sound ? "SFX on" : "SFX off"; b.setAttribute("aria-pressed", state.sound); }
+function renderSound() { const b = $("soundBtn"); b.textContent = "Sound"; b.setAttribute("aria-pressed", state.sound); }
 function segment(el, current, onPick) {
   el.querySelectorAll("button").forEach((b) => {
     b.setAttribute("aria-pressed", String(b.dataset.v) === String(current));
@@ -905,7 +912,7 @@ function tickCountdown() {
 let lastBountyNo = null;
 function homeTick() { if (!$("s-home").classList.contains("active")) return; const n = typeof bountyNumber === "function" ? bountyNumber() : 0; if (lastBountyNo !== null && n !== lastBountyNo) renderHome(); else { tickCountdown(); if (typeof renderBountyHome === "function") renderBountyHome(); } lastBountyNo = n; }
 setInterval(homeTick, 30000);
-document.addEventListener("visibilitychange", () => { if (!document.hidden) homeTick(); });
+document.addEventListener("visibilitychange", () => { if (document.hidden) return; homeTick(); if ($("s-bounty").classList.contains("active") && B && !B.practice && B.num !== bountyNumber()) startBounty(false); });
 function saveSources() { store.set("sources", [...state.sources].join("")); }
 document.querySelectorAll("[data-preset]").forEach((b) => b.onclick = () => { state.sources = new Set(b.dataset.preset.split("")); saveSources(); renderHome(); });
 function sourceSummary() { const on = PACK.sources.filter(([k]) => state.sources.has(k)).map(([, l]) => l); return on.length === PACK.sources.length ? "All sources are on." : `Counting: ${on.join(", ")}.`; }
@@ -1329,7 +1336,7 @@ const nameIndex = { c: new Map(DATA.chars.map((c, i) => [c.n, i])), p: new Map(D
 $("wStart").onclick = () => { const pool = shuffle(whoPool(state.wCat)).slice(0, state.wLen); if (!pool.length) return; W = { pool, i: 0, score: 0, solved: 0, daily: false, clueLog: [] }; $("wScore").textContent = "0"; warp(); show("who-play"); askW(); };
 $("dailyWho").onclick = () => {
   const day = dayNumber(), done = store.get("dw:" + day, null);
-  const chars = DATA.who.filter((w) => (w.k || "c") === "c"); const pick = chars[Math.floor(rng(day * 104729 + 3)() * chars.length)];
+  const pick = (done && done.n && DATA.who.find((w) => w.n === done.n)) || whoDailyPick(day);
   if (done) return showWhoDaily(done, pick, true);
   W = { pool: [pick], i: 0, score: 0, solved: 0, daily: true, day, clueLog: [] }; $("wScore").textContent = "0"; warp(); show("who-play"); askW();
 };
@@ -1369,12 +1376,20 @@ function finishW() {
 }
 $("wNext").onclick = () => { W.i++; if (!W.daily && W.i < W.pool.length) askW(); else endWho(); };
 function endWho() {
-  if (W.daily) { const rec = { solved: !!W.solvedAt, clue: W.solvedAt, score: W.score }; store.set("dw:" + W.day, rec); dailyStreak(); return showWhoDaily(rec, W.pool[0], false); }
+  if (W.daily) { const rec = { solved: !!W.solvedAt, clue: W.solvedAt, score: W.score, n: W.pool[0].n }; store.set("dw:" + W.day, rec); dailyStreak(); return showWhoDaily(rec, W.pool[0], false); }
   const prev = setBest(`who-${state.wCat}-${state.wLen}-${srcKey()}`, W.score); if (W.score > (prof.best["top:who"] || 0)) setBest("top:who", W.score);
   const grid = W.clueLog.map((c) => c === 1 ? "🟩" : c === 2 ? "🟨" : c === 3 ? "🟧" : c === 4 ? "🟥" : "⬛").join("");
   results({ mode: `Who Am I? · ${state.wCat === "c" ? "Characters" : "Planets"}`, big: W.score, line: `${W.solved} of ${W.pool.length} identified. Max possible was ${W.pool.length * 400}.`,
     best: W.score > prev ? (prev ? `New best. Previous best was ${prev}.` : "First score for these settings.") : `Best with these settings: ${prev}.`,
     share: `${PACK.title} · Who Am I?\n${grid} ${W.score}${PACK.shareUrl ? "\n" + PACK.shareUrl : ""}`, xp: W.score / 6, celebrate: W.score === W.pool.length * 400, again: () => $("wStart").click() });
+}
+/* the day's Who Am I character; it steps aside if it is that day's or the next day's Daily Bounty target, so neither gives the other away */
+function whoDailyPick(day) {
+  const chars = DATA.who.filter((w) => (w.k || "c") === "c"); let k = Math.floor(rng(day * 104729 + 3)() * chars.length);
+  const bn = typeof BOUNTY_WHO_OFFSET === "number" ? day - BOUNTY_WHO_OFFSET : 0;
+  const avoid = new Set([bn, bn + 1].filter((x) => x >= 1).map((x) => bountyTarget(x).n));
+  while (avoid.has(chars[k].n)) k = (k + 1) % chars.length;
+  return chars[k];
 }
 function showWhoDaily(rec, pick, replay) {
   const day = dayNumber();
@@ -1660,28 +1675,18 @@ const WHO_BY_NAME = new Map(DATA.who.filter((w) => (w.k || "c") === "c").map((w)
 /* sequel-only characters stay guessable but are left out of the daily rotation, so sequel content stays optional */
 const BTARGETS = BROWS.filter((r) => DATA.chars[r.ci].t !== "S");
 /* fixed rotation: a hand-picked opening run of the best-known characters for launch, then everyone else in a fixed shuffle; no repeats until all have been a target */
-/* the fixed order of daily targets. Never reorder or remove names: that would change past and current days. New characters go at the end. */
-const BOUNTY_ORDER = ["Din Djarin", "Leia Organa", "Obi-Wan Kenobi", "Chewbacca", "Yoda", "Anakin Skywalker", "Lando Calrissian", "Padmé Amidala", "Ahsoka Tano", "Grogu", "Boba Fett", "Han Solo", "Darth Maul", "Palpatine", "Syril Karn", "Finis Valorum", "Avar Kriss", "Beru Lars", "Sabine Wren", "Quinlan Vos", "Cere Junda", "Wicket", "Chopper", "Satine Kryze", "Depa Billaba", "Sebulba", "Yaddle", "Wedge Antilles", "Hera Syndulla", "Galen Erso", "General Grievous", "Cassian Andor", "L3-37", "Luthen Rael", "Poggle the Lesser", "Nute Gunray", "Pre Vizsla", "IG-11", "Asajj Ventress", "Dengar", "Owen Lars", "Captain Rex", "Shaak Ti", "Barriss Offee", "Darth Revan", "Zam Wesell", "Raymus Antilles", "Chirrut Îmwe", "Watto", "Admiral Ackbar", "Mas Amedda", "K-2SO", "Moff Gideon", "Mara Jade", "Orson Krennic", "Bossk", "Baze Malbus", "Count Dooku", "Mon Mothma", "Bib Fortuna", "Fennec Shand", "Greedo", "Greef Karga", "Jabba the Hutt", "Jango Fett", "Ezra Bridger", "Omega", "Tarfful", "Bail Organa", "Cal Kestis", "Echo", "Lama Su", "The Armorer", "Merrin", "Ki-Adi-Mundi", "Reva Sevander", "Captain Tarpals", "Hunter", "Luminara Unduli", "IG-88", "Saesee Tiin", "Bastila Shan", "Kit Fisto", "Crosshair", "Aayla Secura", "R2-D2", "Cara Dune", "Cad Bane", "Grand Admiral Thrawn", "Luke Skywalker", "Tech", "Saw Gerrera", "Savage Opress", "Bo-Katan Kryze", "Nien Nunb", "Qui-Gon Jinn", "Agent Kallus", "Garazeb Orrelios", "Qi'ra", "Grand Inquisitor", "Plo Koon", "Admiral Piett", "Galen Marek", "Fives", "Tobias Beckett", "Kanan Jarrus", "Mother Talzin", "Second Sister", "Mace Windu", "Jar Jar Binks", "Wrecker", "Kyle Katarn", "Hondo Ohnaka", "Jyn Erso", "Commander Cody", "Kuiil", "Bodhi Rook", "Grand Moff Tarkin", "C-3PO"];
-const BROTATION = (() => {
-  const byName = new Map(BTARGETS.map((r) => [r.n, r]));
-  const listed = BOUNTY_ORDER.map((n) => byName.get(n)).filter(Boolean);
-  return [...listed, ...BTARGETS.filter((r) => !BOUNTY_ORDER.includes(r.n))];
-})();
+/* The daily schedule: day N's target is BOUNTY_SCHEDULE[N - 1]. Never reorder, rename or remove an entry, because that changes days people
+   have already played. Add new characters by appending more days at the end. It runs to about Dec 2028; extend it before then. */
+const BOUNTY_SCHEDULE = ["Din Djarin", "Leia Organa", "Obi-Wan Kenobi", "Chewbacca", "Yoda", "Anakin Skywalker", "Lando Calrissian", "Padmé Amidala", "Ahsoka Tano", "Grogu", "Boba Fett", "Han Solo", "Darth Maul", "Palpatine", "Syril Karn", "Finis Valorum", "Avar Kriss", "Beru Lars", "Sabine Wren", "Quinlan Vos", "Cere Junda", "Wicket", "Chopper", "Satine Kryze", "Depa Billaba", "Sebulba", "Yaddle", "Wedge Antilles", "Hera Syndulla", "Galen Erso", "General Grievous", "Cassian Andor", "L3-37", "Luthen Rael", "Poggle the Lesser", "Nute Gunray", "Pre Vizsla", "IG-11", "Asajj Ventress", "Dengar", "Owen Lars", "Captain Rex", "Shaak Ti", "Barriss Offee", "Darth Revan", "Zam Wesell", "Raymus Antilles", "Chirrut Îmwe", "Watto", "Admiral Ackbar", "Mas Amedda", "K-2SO", "Moff Gideon", "Mara Jade", "Orson Krennic", "Bossk", "Baze Malbus", "Count Dooku", "Mon Mothma", "Bib Fortuna", "Fennec Shand", "Greedo", "Greef Karga", "Jabba the Hutt", "Jango Fett", "Ezra Bridger", "Omega", "Tarfful", "Bail Organa", "Cal Kestis", "Echo", "Lama Su", "The Armorer", "Merrin", "Ki-Adi-Mundi", "Reva Sevander", "Captain Tarpals", "Hunter", "Luminara Unduli", "IG-88", "Saesee Tiin", "Bastila Shan", "Kit Fisto", "Crosshair", "Aayla Secura", "R2-D2", "Cara Dune", "Cad Bane", "Grand Admiral Thrawn", "Luke Skywalker", "Tech", "Saw Gerrera", "Savage Opress", "Bo-Katan Kryze", "Nien Nunb", "Qui-Gon Jinn", "Agent Kallus", "Garazeb Orrelios", "Qi'ra", "Grand Inquisitor", "Plo Koon", "Admiral Piett", "Galen Marek", "Fives", "Tobias Beckett", "Kanan Jarrus", "Mother Talzin", "Second Sister", "Mace Windu", "Jar Jar Binks", "Wrecker", "Kyle Katarn", "Hondo Ohnaka", "Jyn Erso", "Commander Cody", "Kuiil", "Bodhi Rook", "Grand Moff Tarkin", "C-3PO", "Jyn Erso", "Zam Wesell", "Aayla Secura", "Chopper", "Depa Billaba", "Jar Jar Binks", "Luminara Unduli", "Sabine Wren", "Kit Fisto", "Crosshair", "Tobias Beckett", "Bo-Katan Kryze", "C-3PO", "Cere Junda", "Captain Tarpals", "Bodhi Rook", "Hunter", "General Grievous", "Owen Lars", "Fives", "Galen Marek", "Baze Malbus", "Darth Maul", "Wrecker", "Bastila Shan", "IG-11", "Quinlan Vos", "Lando Calrissian", "Cassian Andor", "R2-D2", "Reva Sevander", "IG-88", "Cad Bane", "Hera Syndulla", "Ahsoka Tano", "Greedo", "Avar Kriss", "Mas Amedda", "Yoda", "Nute Gunray", "Mace Windu", "Bib Fortuna", "Admiral Piett", "Kanan Jarrus", "Leia Organa", "Echo", "The Armorer", "Orson Krennic", "Mara Jade", "Cara Dune", "Raymus Antilles", "Watto", "Saesee Tiin", "Wicket", "Greef Karga", "Poggle the Lesser", "Anakin Skywalker", "Satine Kryze", "Pre Vizsla", "Chirrut Îmwe", "L3-37", "Cal Kestis", "Saw Gerrera", "Finis Valorum", "Han Solo", "Tech", "Bossk", "Grogu", "Boba Fett", "Luthen Rael", "Merrin", "Admiral Ackbar", "Garazeb Orrelios", "Jabba the Hutt", "Darth Revan", "K-2SO", "Ki-Adi-Mundi", "Qi'ra", "Moff Gideon", "Tarfful", "Chewbacca", "Ezra Bridger", "Wedge Antilles", "Grand Inquisitor", "Qui-Gon Jinn", "Barriss Offee", "Savage Opress", "Captain Rex", "Palpatine", "Sebulba", "Beru Lars", "Kyle Katarn", "Agent Kallus", "Grand Moff Tarkin", "Mother Talzin", "Galen Erso", "Hondo Ohnaka", "Din Djarin", "Nien Nunb", "Jango Fett", "Dengar", "Bail Organa", "Plo Koon", "Syril Karn", "Lama Su", "Omega", "Obi-Wan Kenobi", "Mon Mothma", "Kuiil", "Padmé Amidala", "Second Sister", "Asajj Ventress", "Commander Cody", "Yaddle", "Fennec Shand", "Grand Admiral Thrawn", "Count Dooku", "Shaak Ti", "Luke Skywalker", "Jabba the Hutt", "Asajj Ventress", "Chopper", "Omega", "Chewbacca", "Tarfful", "Yaddle", "Jyn Erso", "Mace Windu", "Grogu", "Poggle the Lesser", "Owen Lars", "Galen Marek", "Tobias Beckett", "Galen Erso", "Satine Kryze", "Wicket", "Beru Lars", "Zam Wesell", "Darth Maul", "Grand Admiral Thrawn", "Ezra Bridger", "L3-37", "Merrin", "Captain Tarpals", "K-2SO", "Aayla Secura", "Grand Moff Tarkin", "Yoda", "Bodhi Rook", "Hera Syndulla", "Cad Bane", "Ahsoka Tano", "Echo", "Lando Calrissian", "Chirrut Îmwe", "Captain Rex", "Finis Valorum", "Kyle Katarn", "Anakin Skywalker", "Din Djarin", "Palpatine", "Admiral Ackbar", "Bastila Shan", "Padmé Amidala", "Mara Jade", "Darth Revan", "Agent Kallus", "Baze Malbus", "Kuiil", "Mon Mothma", "Sabine Wren", "Nien Nunb", "Qi'ra", "Orson Krennic", "Shaak Ti", "Greef Karga", "Greedo", "Reva Sevander", "General Grievous", "Luke Skywalker", "Pre Vizsla", "Ki-Adi-Mundi", "Hunter", "Han Solo", "Garazeb Orrelios", "Boba Fett", "Luminara Unduli", "Cal Kestis", "Bail Organa", "Nute Gunray", "The Armorer", "Saesee Tiin", "Fives", "Cassian Andor", "Kanan Jarrus", "Plo Koon", "Commander Cody", "Raymus Antilles", "IG-11", "Crosshair", "Savage Opress", "Admiral Piett", "Luthen Rael", "Jango Fett", "Bib Fortuna", "Saw Gerrera", "Wrecker", "Avar Kriss", "Bossk", "Jar Jar Binks", "Tech", "Wedge Antilles", "Qui-Gon Jinn", "Dengar", "Quinlan Vos", "Syril Karn", "Cara Dune", "Leia Organa", "IG-88", "Bo-Katan Kryze", "C-3PO", "Barriss Offee", "Depa Billaba", "R2-D2", "Count Dooku", "Mas Amedda", "Watto", "Hondo Ohnaka", "Fennec Shand", "Cere Junda", "Grand Inquisitor", "Kit Fisto", "Second Sister", "Sebulba", "Moff Gideon", "Lama Su", "Mother Talzin", "Obi-Wan Kenobi", "Mon Mothma", "Commander Cody", "Asajj Ventress", "Tarfful", "Crosshair", "Kanan Jarrus", "Finis Valorum", "Satine Kryze", "Luthen Rael", "Kuiil", "Jyn Erso", "Count Dooku", "Kyle Katarn", "Wicket", "Admiral Ackbar", "Nien Nunb", "Yaddle", "Mother Talzin", "L3-37", "Jango Fett", "Chirrut Îmwe", "Fives", "Darth Revan", "Cara Dune", "Raymus Antilles", "Galen Marek", "Sebulba", "Mas Amedda", "Saesee Tiin", "Galen Erso", "Padmé Amidala", "Omega", "Luke Skywalker", "Cassian Andor", "Agent Kallus", "Aayla Secura", "Bodhi Rook", "Pre Vizsla", "Ahsoka Tano", "R2-D2", "Obi-Wan Kenobi", "Garazeb Orrelios", "Greef Karga", "Sabine Wren", "Savage Opress", "Boba Fett", "Jar Jar Binks", "Bo-Katan Kryze", "Bail Organa", "Anakin Skywalker", "Tobias Beckett", "Dengar", "Admiral Piett", "Hunter", "Ki-Adi-Mundi", "Merrin", "IG-11", "Second Sister", "Moff Gideon", "Luminara Unduli", "Orson Krennic", "Barriss Offee", "Bastila Shan", "Chopper", "Lando Calrissian", "Mace Windu", "Avar Kriss", "Saw Gerrera", "Darth Maul", "Watto", "Han Solo", "Greedo", "Captain Tarpals", "General Grievous", "Ezra Bridger", "Grand Admiral Thrawn", "Cere Junda", "Kit Fisto", "Syril Karn", "Yoda", "Qi'ra", "Grand Moff Tarkin", "Owen Lars", "Bib Fortuna", "Quinlan Vos", "Cad Bane", "Tech", "IG-88", "Grand Inquisitor", "K-2SO", "Reva Sevander", "Fennec Shand", "The Armorer", "Echo", "Qui-Gon Jinn", "Plo Koon", "Cal Kestis", "Grogu", "Beru Lars", "Wrecker", "Hondo Ohnaka", "Din Djarin", "Mara Jade", "Baze Malbus", "Poggle the Lesser", "Depa Billaba", "Captain Rex", "Chewbacca", "Zam Wesell", "Wedge Antilles", "Hera Syndulla", "Bossk", "Nute Gunray", "Jabba the Hutt", "Leia Organa", "Lama Su", "Shaak Ti", "C-3PO", "Palpatine", "IG-88", "Agent Kallus", "Qi'ra", "Wicket", "Qui-Gon Jinn", "Dengar", "Chirrut Îmwe", "Chewbacca", "Yoda", "Barriss Offee", "Lando Calrissian", "Aayla Secura", "Watto", "Bossk", "Kuiil", "Hondo Ohnaka", "Owen Lars", "Leia Organa", "Merrin", "Obi-Wan Kenobi", "Kyle Katarn", "Wrecker", "Kit Fisto", "Galen Erso", "Grand Admiral Thrawn", "Bail Organa", "Din Djarin", "Garazeb Orrelios", "Plo Koon", "Ezra Bridger", "Avar Kriss", "Admiral Ackbar", "C-3PO", "Crosshair", "Grand Moff Tarkin", "Ki-Adi-Mundi", "Grand Inquisitor", "Sabine Wren", "Savage Opress", "Cara Dune", "Luke Skywalker", "Wedge Antilles", "Omega", "Darth Revan", "Bastila Shan", "Mara Jade", "Darth Maul", "Bib Fortuna", "R2-D2", "Cere Junda", "Sebulba", "Grogu", "L3-37", "Satine Kryze", "Captain Tarpals", "Greedo", "Tech", "Pre Vizsla", "Mace Windu", "Fennec Shand", "Jabba the Hutt", "Moff Gideon", "Boba Fett", "Syril Karn", "Lama Su", "Palpatine", "Kanan Jarrus", "Shaak Ti", "Galen Marek", "Ahsoka Tano", "Depa Billaba", "Han Solo", "Jyn Erso", "Cassian Andor", "Baze Malbus", "Tarfful", "Jango Fett", "Tobias Beckett", "Commander Cody", "Orson Krennic", "Mas Amedda", "Echo", "Hunter", "Count Dooku", "Mother Talzin", "Cad Bane", "Luthen Rael", "Nute Gunray", "Reva Sevander", "Second Sister", "Saw Gerrera", "Raymus Antilles", "Captain Rex", "Fives", "Yaddle", "Jar Jar Binks", "Finis Valorum", "Quinlan Vos", "K-2SO", "Anakin Skywalker", "Bo-Katan Kryze", "Chopper", "Cal Kestis", "Saesee Tiin", "Mon Mothma", "Zam Wesell", "Luminara Unduli", "Poggle the Lesser", "Hera Syndulla", "Beru Lars", "Admiral Piett", "Bodhi Rook", "Greef Karga", "Nien Nunb", "General Grievous", "Padmé Amidala", "Asajj Ventress", "IG-11", "The Armorer", "Luke Skywalker", "Yaddle", "Orson Krennic", "Leia Organa", "IG-11", "Grogu", "Ahsoka Tano", "Shaak Ti", "Grand Inquisitor", "Captain Tarpals", "Savage Opress", "L3-37", "R2-D2", "Nute Gunray", "Mara Jade", "Bib Fortuna", "Saesee Tiin", "Finis Valorum", "Tarfful", "Grand Moff Tarkin", "Quinlan Vos", "Fennec Shand", "Luminara Unduli", "Ki-Adi-Mundi", "Darth Revan", "Boba Fett", "Pre Vizsla", "Agent Kallus", "Jar Jar Binks", "Beru Lars", "Cere Junda", "Baze Malbus", "Chewbacca", "Chirrut Îmwe", "Luthen Rael", "Fives", "Cassian Andor", "Lama Su", "Palpatine", "Captain Rex", "Zam Wesell", "Owen Lars", "IG-88", "Second Sister", "Grand Admiral Thrawn", "Darth Maul", "Moff Gideon", "Mon Mothma", "Count Dooku", "C-3PO", "Anakin Skywalker", "Crosshair", "Greef Karga", "Echo", "Admiral Ackbar", "Galen Marek", "Hunter", "Chopper", "Jabba the Hutt", "Syril Karn", "Nien Nunb", "Poggle the Lesser", "Garazeb Orrelios", "Tobias Beckett", "Mas Amedda", "Ezra Bridger", "Wrecker", "Bodhi Rook", "Plo Koon", "Kyle Katarn", "Jyn Erso", "Kuiil", "General Grievous", "Bail Organa", "Bastila Shan", "Wedge Antilles", "Bo-Katan Kryze", "Raymus Antilles", "Greedo", "Aayla Secura", "Sebulba", "K-2SO", "Cal Kestis", "Dengar", "Obi-Wan Kenobi", "Hondo Ohnaka", "Barriss Offee", "Satine Kryze", "Kit Fisto", "Jango Fett", "Merrin", "The Armorer", "Yoda", "Hera Syndulla", "Kanan Jarrus", "Watto", "Bossk", "Sabine Wren", "Omega", "Reva Sevander", "Asajj Ventress", "Mace Windu", "Han Solo", "Wicket", "Din Djarin", "Qi'ra", "Cara Dune", "Commander Cody", "Tech", "Depa Billaba", "Qui-Gon Jinn", "Saw Gerrera", "Padmé Amidala", "Admiral Piett", "Lando Calrissian", "Galen Erso", "Cad Bane", "Mother Talzin", "Avar Kriss"];
+const BBYNAME = new Map(BROWS.map((r) => [r.n, r]));
+const BSCHED_BAD = BOUNTY_SCHEDULE.filter((n) => !BBYNAME.has(n));
+if (BSCHED_BAD.length) console.error("Daily Bounty schedule names not on the roster:", BSCHED_BAD);
+const BROTATION = BOUNTY_SCHEDULE.slice(0, new Set(BOUNTY_SCHEDULE).size).map((n) => BBYNAME.get(n)).filter(Boolean);
 function bountyNumber() { const p = laDate(); const today = Date.UTC(+p.year, +p.month - 1, +p.day); const [y, m, d] = BOUNTY_EPOCH.split("-").map(Number); return Math.max(1, Math.floor((today - Date.UTC(y, m - 1, d)) / 86400000) + 1); }
-/* the day's target, avoiding that day's Who Am I character; a skipped target moves to the next day, so nothing repeats back to back */
-const WHO_CHARS = DATA.who.filter((w) => (w.k || "c") === "c");
 const BOUNTY_WHO_OFFSET = (() => { const a = BOUNTY_EPOCH.split("-").map(Number), b = PACK.epoch.split("-").map(Number); return Math.round((Date.UTC(a[0], a[1] - 1, a[2]) - Date.UTC(b[0], b[1] - 1, b[2])) / 86400000); })();
-const whoPickFor = (whoDay) => WHO_CHARS[Math.floor(rng(whoDay * 104729 + 3)() * WHO_CHARS.length)].n;
-const BSEQ = { list: [], cur: 0, pending: [] };
 function bountyTarget(num) {
-  while (BSEQ.list.length < num) {
-    const avoid = whoPickFor(BSEQ.list.length + 1 + BOUNTY_WHO_OFFSET);
-    let k = BSEQ.pending.findIndex((r) => r.n !== avoid), t;
-    if (k >= 0) t = BSEQ.pending.splice(k, 1)[0];
-    else { t = BROTATION[BSEQ.cur++ % BROTATION.length]; if (t.n === avoid) { BSEQ.pending.push(t); t = BROTATION[BSEQ.cur++ % BROTATION.length]; } }
-    BSEQ.list.push(t);
-  }
-  return BSEQ.list[num - 1];
+  const name = BOUNTY_SCHEDULE[num - 1];
+  return (name && BBYNAME.get(name)) || BROTATION[(num - 1) % BROTATION.length]; // past the written schedule: cycle through it again
 }
 const bStats = () => Object.assign({ played: 0, won: 0, streak: 0, max: 0, last: 0, dist: [0, 0, 0, 0, 0, 0, 0, 0] }, store.get("bountyStats", {}));
 const bLog = () => store.get("bountyLog", {});
@@ -1763,7 +1768,7 @@ function wireBountyEnd() {
   if ($("bAgain")) $("bAgain").onclick = () => startBounty(true);
   if ($("bCopy")) $("bCopy").onclick = async () => {
     const txt = bountyShare();
-    try { if (navigator.share && /Mobi|Android|iPhone|iPad/.test(navigator.userAgent)) { await navigator.share({ text: txt }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+    try { if (navigator.share && matchMedia("(pointer: coarse)").matches) { await navigator.share({ text: txt }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
     try { await navigator.clipboard.writeText(txt); floatToast("Copied. Paste it anywhere."); }
     catch (e) { const r = document.createRange(); r.selectNodeContents($("bShareText")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); floatToast("Selected. Copy it from here."); }
   };
@@ -1804,6 +1809,7 @@ function finishBounty() {
         const log = bLog(), prev = log[B.t.n], grade = gradeFor(B.g.length);
         if (!prev || GRADE_RANK[grade] > GRADE_RANK[prev.grade]) log[B.t.n] = { num: B.num, g: B.g.length, grade };
         store.set("bountyLog", log);
+        if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
         unlock("bounty1"); if (B.g.length === 1) unlock("oneshot"); if (st.streak >= 7) unlock("bstreak7"); if (Object.keys(log).length >= 25) unlock("log25");
       }
       dailyStreak();
@@ -1837,11 +1843,11 @@ $("bInput").addEventListener("input", () => {
     if (best < 99) scored.push({ ci: it.ci, n: it.n, via, prefix: best < 10, s: best - DATA.chars[it.ci].f / 100 });
   }
   scored.sort((a, b) => a.s - b.s || a.n.localeCompare(b.n));
-  AC = { items: scored.slice(0, 5), sel: scored.length ? 0 : -1, moved: false }; renderAc();
+  AC = { items: scored.slice(0, 5), sel: scored.length === 1 ? 0 : -1, moved: false }; renderAc();
 });
 $("bInput").addEventListener("keydown", (e) => {
   if ($("bAc").hidden) return;
-  if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); AC.sel = (AC.sel + (e.key === "ArrowDown" ? 1 : -1) + AC.items.length) % AC.items.length; AC.moved = true; renderAc(); }
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); AC.sel = AC.sel < 0 ? (e.key === "ArrowDown" ? 0 : AC.items.length - 1) : (AC.sel + (e.key === "ArrowDown" ? 1 : -1) + AC.items.length) % AC.items.length; AC.moved = true; renderAc(); }
   else if (e.key === "Escape") closeAc();
 });
 $("bAc").addEventListener("pointerdown", (e) => { if (e.target.closest("li[data-ci]")) e.preventDefault(); });
@@ -1849,7 +1855,7 @@ $("bAc").addEventListener("click", (e) => { const li = e.target.closest("li[data
 $("bInput").addEventListener("blur", () => setTimeout(() => { if (!$("bForm").contains(document.activeElement)) closeAc(); }, 150));
 $("bForm").onsubmit = (e) => {
   e.preventDefault(); if (!B || B.done) return;
-  if (!$("bAc").hidden && AC.items[AC.sel] && (AC.moved || (AC.sel === 0 && AC.items[0].prefix && squash($("bInput").value).length >= 3))) return bountyGuess(AC.items[AC.sel].ci);
+  if (!$("bAc").hidden && AC.moved && AC.items[AC.sel]) return bountyGuess(AC.items[AC.sel].ci);
   const v = $("bInput").value.trim(), t = $("bToast"); if (!v) return;
   // a name typed in full (or a known nickname) wins, even if it isn't on the roster
   const exact = matchName(v, IDX.chars);
@@ -1857,6 +1863,7 @@ $("bForm").onsubmit = (e) => {
     if (BPOOL.has(exact.idx)) return bountyGuess(exact.idx);
     t.textContent = `${DATA.chars[exact.idx].n} isn't on the bounty roster. Your guess wasn't used.`; t.className = "toast info"; return;
   }
+  if (!$("bAc").hidden && AC.items.length === 1) return bountyGuess(AC.items[0].ci);
   if (exact.status === "ok" && !BPOOL.has(exact.idx) && squash(v).length >= 4) { t.textContent = `Did you mean ${DATA.chars[exact.idx].n}? They aren't on the bounty roster. Your guess wasn't used.`; t.className = "toast info"; return; }
   const m = squash(v).length >= 4 ? matchName(v, IDX.chars, BPOOL) : { status: "none" };
   if (m.status === "ok") {
@@ -1890,14 +1897,33 @@ function renderLog() {
   $("logIntro").textContent = `${got} of ${BTARGETS.length} characters collected. Catch each day's bounty to add it.`;
   $("logBar").style.width = (100 * got / BTARGETS.length) + "%";
   const golds = Object.values(log).filter((x) => x.grade === "gold").length;
-  $("logStats").innerHTML = [["Played", st.played], ["Caught", st.played ? Math.round(100 * st.won / st.played) + "%" : "–"], ["Streak", st.lastWon && st.last >= bountyNumber() - 1 ? st.streak : 0], ["Best streak", st.max], ["Gold entries", golds], ["Collected", got]].map(([k, v]) => `<div><b>${v}</b><span>${k}</span></div>`).join("");
+  $("logStats").innerHTML = [["Played", st.played], ["Caught", st.played ? Math.round(100 * st.won / st.played) + "%" : "–"], ["Streak", st.lastWon && st.last >= bountyNumber() - 1 ? st.streak : 0], ["Best streak", st.max], ["Gold entries", golds], ["Collected", got]].map(([k, v]) => `<div><b>${esc(String(v))}</b><span>${k}</span></div>`).join("");
+  st.dist = st.dist.map((x) => Number(x) || 0);
   const top = Math.max(1, ...st.dist), today = store.get("bounty:" + bountyNumber(), null), mine = today && today.won ? today.g.length : 0;
   $("logDist").innerHTML = st.dist.map((v, i) => `<div><span>${i + 1}</span><i class="${mine === i + 1 ? "me" : ""}" style="width:${Math.max(8, 100 * v / top)}%">${v}</i></div>`).join("");
   const sorted = BTARGETS.slice().sort((a, b) => (log[b.n] ? 1 : 0) - (log[a.n] ? 1 : 0) || (log[a.n] && log[b.n] ? log[b.n].num - log[a.n].num : 0));
   const caught = sorted.filter((r) => log[r.n]), left = BTARGETS.length - caught.length;
-  $("logGrid").innerHTML = caught.map((r) => { const e = log[r.n]; return `<div class="log-card"><em class="${e.grade}" title="${e.grade}"></em><b>${esc(r.n)}</b><span>${esc(r.sp)} · ${esc(r.hw === "Unknown" ? "homeworld unknown" : r.hw)}</span><span>Bounty #${e.num} · ${e.g} guess${e.g > 1 ? "es" : ""} · ${e.grade}</span></div>`; }).join("")
+  $("logGrid").innerHTML = caught.map((r) => { const e = log[r.n], gr = GRADE_RANK[e.grade] ? e.grade : "bronze"; e.num = Number(e.num) || 0; e.g = Number(e.g) || 0; e.grade = gr; return `<div class="log-card"><em class="${gr}" title="${gr}"></em><b>${esc(r.n)}</b><span>${esc(r.sp)} · ${esc(r.hw === "Unknown" ? "homeworld unknown" : r.hw)}</span><span>Bounty #${e.num} · ${e.g} guess${e.g > 1 ? "es" : ""} · ${e.grade}</span></div>`; }).join("")
     + (left ? `<div class="log-rest" style="grid-column:1/-1"><b>${left}</b><span>${caught.length ? "still at large" : "targets at large. Catch today's bounty to start your log."}</span></div>` : "");
 }
+
+/* backup code: everything this game saved, packed into one string */
+function backupCode() { const o = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith("ort:")) o[k] = localStorage.getItem(k); } return "ORT1." + btoa(unescape(encodeURIComponent(JSON.stringify(o)))); }
+$("logBackup").addEventListener("toggle", () => { if ($("logBackup").open) { $("backupCode").value = backupCode(); $("backupNote").textContent = ""; } });
+$("backupCopy").onclick = async () => { const v = backupCode(); $("backupCode").value = v; try { await navigator.clipboard.writeText(v); $("backupNote").textContent = "Copied. Keep it somewhere safe."; } catch (e) { $("backupCode").select(); $("backupNote").textContent = "Selected. Copy it from the box."; } };
+$("backupLoad").onclick = () => {
+  const v = $("backupCode").value.trim(), n = $("backupNote");
+  try {
+    if (!v.startsWith("ORT1.")) throw 0;
+    const o = JSON.parse(decodeURIComponent(escape(atob(v.slice(5)))));
+    // only plain saved data: JSON values whose text has no markup
+    const clean = (x) => x === null || typeof x === "number" || typeof x === "boolean" || (typeof x === "string" && !/[<>"'`]/.test(x)) || (typeof x === "object" && Object.entries(x).every(([k, y]) => !/[<>"'`]/.test(k) && clean(y)));
+    const keys = Object.keys(o).filter((k) => /^ort:[\w:.-]+$/.test(k) && typeof o[k] === "string" && (() => { try { return clean(JSON.parse(o[k])); } catch (e) { return false; } })());
+    if (!keys.length) throw 0;
+    if (!confirm("Replace this browser's progress with the code's? This can't be undone.")) return;
+    keys.forEach((k) => localStorage.setItem(k, o[k])); n.textContent = "Restored. Reloading…"; setTimeout(() => location.reload(), 600);
+  } catch (e) { n.textContent = "That code didn't work. Paste the whole code, starting with ORT1."; }
+};
 
 /* ===== VOICE INPUT ===== */
 let DICT = null, micOwner = null;
@@ -1934,7 +1960,6 @@ function setMic() { for (const [k, [b]] of Object.entries(MICS)) { $(b).setAttri
 /* ===== init ===== */
 if (!SHOW_AD_SLOTS) document.querySelectorAll("[data-ad]").forEach((a) => a.remove());
 renderSound(); renderHome();
-if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 </script>
 </body>
 </html>

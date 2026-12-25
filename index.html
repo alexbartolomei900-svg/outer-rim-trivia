@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#050914">
+<meta name="theme-color" content="#F1EBDD">
 <meta name="description" content="Guess the daily mystery Star Wars character in eight tries and collect every one you catch. Plus Deep Cuts, Name 'Em All, Survival and Who Am I.">
 <title>Outer Rim Trivia</title>
 <meta property="og:type" content="website">
@@ -18,7 +18,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@500;600;700;800&family=Barlow:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet" crossorigin="anonymous">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet" crossorigin="anonymous">
 <style>
 :root {
   /* Layout: one phone-first column over a live starfield; every screen is a stack of holo panels. */
@@ -313,6 +313,95 @@ body.no-net [data-board], body.no-net #rBoard, body.no-net #liveCard { display: 
   .panel { backdrop-filter: none; background: var(--panel); }
   .tile i { font-size: 10px; }
 }
+
+/* ===== "Warrant" look: bounty paperwork. Paper, ink and rubber stamps, after FBI identification orders, wanted posters
+   and the NASA and Swiss graphics manuals. Flat colour, square corners, no glow. ===== */
+:root {
+  --bg: #F1EBDD; --panel: #E6DDC8; --panel-2: #EEE7D6; --line: #B5AA92; --line-strong: #1B1A17;
+  --text: #1B1A17; --muted: #5A554B; --accent: #B3302A; --accent-ink: #F7F2E6; --holo: #2B3A55; --kyber: #2B3A55;
+  --good: #2E6B3F; --bad: #B3302A; --star: 27, 26, 23; --close: #D9A21B; --miss: #C9C1AE; --carbon: #2B3A55;
+  --display: "Archivo", "Arial Narrow", system-ui, sans-serif; --body: "Archivo", system-ui, -apple-system, sans-serif;
+  --mono: "Courier Prime", "Courier New", ui-monospace, monospace; --radius: 2px; color-scheme: light;
+}
+body:not(.dark-lord) #stars { display: none; }
+body:not(.dark-lord) { background: var(--bg) radial-gradient(circle at 20% 10%, rgba(255,255,255,.35), transparent 60%); }
+.hero .scan, .panel.holo::before { display: none; }
+.panel { backdrop-filter: none; background: var(--panel); border: 1.5px solid var(--text); border-radius: 2px; }
+h1, .bounty-hero h1 { font-variation-settings: "wdth" 75; font-weight: 900; text-transform: uppercase; letter-spacing: .005em; line-height: .98; }
+h1 em { font-style: normal; color: var(--accent); }
+h2 { font-variation-settings: "wdth" 85; font-weight: 800; }
+h3 { font-family: var(--mono); font-weight: 700; letter-spacing: .14em; color: var(--muted); }
+.eyebrow { font-family: var(--mono); color: var(--carbon); letter-spacing: .1em; }
+.btn { background: var(--text); color: var(--accent-ink); border-radius: 2px; font-family: var(--display); font-variation-settings: "wdth" 85; font-weight: 800; letter-spacing: .08em; box-shadow: none; }
+.btn:hover { box-shadow: none; background: var(--accent); }
+.btn.ghost { background: transparent; color: var(--text); border: 2px solid var(--text); }
+.btn.ghost:hover { background: var(--panel-2); border-color: var(--text); }
+.pill { background: var(--panel-2); border: 1.5px solid var(--text); color: var(--text); border-radius: 2px; }
+.logo { color: var(--muted); font-family: var(--mono); letter-spacing: .14em; }
+.logo span { font-family: var(--display); font-variation-settings: "wdth" 75; font-weight: 900; letter-spacing: .02em; }
+.logo span em { color: var(--accent); }
+input.answer, .field { background: #FBF7EE; border: 2px solid var(--text); border-radius: 2px; color: var(--text); font-family: var(--mono); }
+input.answer::placeholder, .field::placeholder { color: #8a8273; }
+.mode, .daily { background: var(--panel-2); border: 1.5px solid var(--text); border-radius: 2px; }
+.mode .g { color: var(--carbon); }
+.mode .t, .daily .t { font-variation-settings: "wdth" 80; font-weight: 800; text-transform: uppercase; }
+.daily .st, .mode .best { color: var(--accent); }
+.seg button { border-radius: 2px; }
+.toast-float { background: var(--text); color: var(--accent-ink); border: 0; border-radius: 2px; box-shadow: 0 6px 18px rgba(27,26,23,.25); }
+.ac-list { background: #FBF7EE; border: 2px solid var(--text); border-radius: 2px; box-shadow: 0 8px 18px rgba(27,26,23,.18); }
+.ac-list li { border-radius: 0; }
+.ac-list li[aria-selected="true"], .ac-list li:hover { background: var(--panel); }
+.saber i { background: var(--text); box-shadow: none; }
+
+/* the daily warrant on the home page: a black header band, no reticle */
+.bounty-hero { padding-top: 0; }
+.bounty-hero .eyebrow { margin: 0 -20px; padding: 9px 20px; background: var(--text); color: var(--accent-ink); }
+.bounty-hero .eyebrow .countdown { color: var(--accent-ink); }
+.bounty-cta { grid-template-columns: 1fr; }
+.reticle { display: none; }
+.bounty-meta button, .bounty-meta div { background: #FBF7EE; border: 1.5px solid var(--text); border-radius: 2px; }
+.bounty-meta b { font-family: var(--mono); font-weight: 700; }
+
+/* guesses are rows on a form; results are rubber stamps */
+.gcard { background: #FBF7EE; border: 0; border-top: 2px solid var(--text); border-radius: 0; padding: 10px 2px; }
+.gcard.win { border-color: var(--good); box-shadow: none; }
+.gcard .gname { font-family: var(--mono); color: var(--carbon); font-weight: 700; }
+.gcard .gname small { border: 1.5px solid var(--carbon); border-radius: 50%; width: 24px; height: 24px; display: inline-grid; place-items: center; font-size: 11px; color: var(--carbon); }
+.tile { border: 2px solid var(--text); border-radius: 1px; background: #FBF7EE; color: var(--text); animation: stamp .18s ease-out both; }
+.tile:nth-child(3n+1) { transform: rotate(-.7deg); } .tile:nth-child(3n+2) { transform: rotate(.5deg); } .tile:nth-child(3n) { transform: rotate(-.3deg); }
+@keyframes stamp { from { opacity: 0; scale: 1.15; } to { opacity: 1; scale: 1; } }
+.tile i { font-family: var(--mono); font-weight: 700; opacity: 1; }
+.tile b { font-weight: 700; }
+.tile.g { background: var(--good); color: #F7F2E6; border-color: #1f4a2b; }
+.tile.y { background: repeating-linear-gradient(45deg, var(--close) 0 7px, #E7BD52 7px 14px); color: var(--text); }
+.tile.n { background: var(--miss); color: #3b372f; }
+.tile.n b { text-decoration: line-through; text-decoration-thickness: 1.5px; }
+.tile.u { background: #FBF7EE; border-style: dashed; }
+.tile.y i::after { content: "≈"; }
+.dossier li { background: #FBF7EE; border: 1.5px dashed var(--text); border-radius: 1px; }
+.dossier li span { color: var(--accent); font-weight: 700; }
+.dossier li.reveal { border-style: solid; border-color: var(--accent); }
+
+/* the result: a red CAPTURED stamp, or AT LARGE */
+.grade { width: 78px; height: 78px; border-radius: 4px; background: transparent !important; box-shadow: none !important; border: 3px solid var(--accent); color: var(--accent); transform: rotate(-9deg); font-variation-settings: "wdth" 75; font-weight: 900; font-size: 13px; }
+.grade.gold { border-color: var(--accent); color: var(--accent); outline: 1.5px solid var(--accent); outline-offset: 3px; }
+.grade.miss { border-color: var(--text); color: var(--text); }
+.caught h3 { color: var(--accent); }
+.dist i { background: var(--miss); color: var(--text); border-radius: 1px; } .dist i.me { background: var(--good); color: #F7F2E6; }
+
+/* Bounty Log: numbered index cards in a drawer */
+.log-card { background: repeating-linear-gradient(to bottom, transparent 0 23px, rgba(43,58,85,.16) 23px 24px), #FBF7EE; border: 1.5px solid var(--text); border-top: 4px solid var(--accent); border-radius: 1px; }
+.log-card b { font-variation-settings: "wdth" 80; font-weight: 900; text-transform: uppercase; }
+.log-card span { font-family: var(--mono); color: var(--muted); }
+.log-card em { border-radius: 0; width: auto; height: auto; padding: 1px 5px; font: 700 10px var(--mono); font-style: normal; text-transform: uppercase; letter-spacing: .08em; box-shadow: none !important; background: transparent !important; border: 1.5px solid currentColor; transform: rotate(4deg); }
+.log-card em.gold { color: var(--accent); } .log-card em.silver { color: var(--carbon); } .log-card em.bronze { color: #7a5230; }
+.log-card em::before { content: attr(title); }
+.log-rest { border: 1.5px dashed var(--text); border-radius: 1px; background: #FBF7EE; }
+.xpbar { background: var(--miss); border-radius: 0; } .xpbar i { background: var(--accent); box-shadow: none; border-radius: 0; }
+/* Dark Lord trivia keeps its own red-black look */
+body.dark-lord .btn { background: var(--accent); color: var(--accent-ink); }
+body.dark-lord input.answer, body.dark-lord .field { background: var(--bg); color: var(--text); border-color: var(--line); }
+body.dark-lord .panel, body.dark-lord .mode, body.dark-lord .pill { border-color: var(--line); }
 </style>
 </head>
 <body>

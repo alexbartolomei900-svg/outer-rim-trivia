@@ -1826,7 +1826,7 @@ function finishBounty() {
 }
 
 /* autocomplete over the guessable roster, names and aliases */
-const BNAMES = BROWS.map((r) => { const c = DATA.chars[r.ci]; return { ci: r.ci, n: c.n, keys: [c.n, ...c.a].map(squash), alias: c.a }; });
+const BNAMES = BROWS.map((r) => { const c = DATA.chars[r.ci]; return { ci: r.ci, n: c.n, keys: [c.n, ...c.a].map(squash), starts: [c.n, ...c.a].map((nm) => words(nm).map((w, i, ws) => ws.slice(i).join(""))), alias: c.a }; });
 let AC = { items: [], sel: -1 };
 function closeAc() { AC = { items: [], sel: -1, moved: false }; $("bInput").removeAttribute("aria-activedescendant"); $("bAc").hidden = true; $("bAc").innerHTML = ""; $("bInput").setAttribute("aria-expanded", "false"); }
 function renderAc() {
@@ -1841,7 +1841,7 @@ $("bInput").addEventListener("input", () => {
   for (const it of BNAMES) {
     if (B && B.g.includes(it.ci)) continue;
     let best = 99, via = "";
-    it.keys.forEach((k, j) => { const p = k.indexOf(q); if (p < 0) return; const s = (p === 0 ? 0 : 10) + (j === 0 ? 0 : 1); if (s < best) { best = s; via = j === 0 ? "" : it.alias[j - 1]; } });
+    it.keys.forEach((k, j) => { const p = k.startsWith(q) ? 0 : it.starts[j].some((s) => s.startsWith(q)) ? 1 : -1; if (p < 0) return; const s = (p === 0 ? 0 : 10) + (j === 0 ? 0 : 1); if (s < best) { best = s; via = j === 0 ? "" : it.alias[j - 1]; } });
     if (best < 99) scored.push({ ci: it.ci, n: it.n, via, prefix: best < 10, s: best - DATA.chars[it.ci].f / 100 });
   }
   scored.sort((a, b) => a.s - b.s || a.n.localeCompare(b.n));
@@ -1863,12 +1863,15 @@ $("bForm").onsubmit = (e) => {
   const exact = matchName(v, IDX.chars);
   if (exact.status === "ok" && !exact.fuzzy && BPOOL.has(exact.idx)) return bountyGuess(exact.idx);
   const fullName = exact.status === "ok" && squash(DATA.chars[exact.idx].n) === squash(v);
-  if (fullName && !BPOOL.has(exact.idx)) { t.textContent = `${DATA.chars[exact.idx].n} isn't on the bounty roster. Your guess wasn't used.`; t.className = "toast info"; return; }
   if ($("bAc").hidden) $("bInput").dispatchEvent(new Event("input"));
+  const one = !$("bAc").hidden && AC.items.length === 1, off = fullName && !BPOOL.has(exact.idx) ? `${DATA.chars[exact.idx].n} isn't on the bounty roster. ` : "";
+  if (off && !one) { t.textContent = `${off}Your guess wasn't used.`; t.className = "toast info"; return; }
   const tapHint = matchMedia("(pointer: coarse)").matches ? "Tap a name." : "Tap a name or use the arrow keys.";
-  if (!$("bAc").hidden && AC.items.length === 1) { AC.sel = 0; AC.moved = true; renderAc(); t.textContent = `Did you mean ${AC.items[0].n}? Press Enter or tap it to guess.`; t.className = "toast info"; return; }
+  if (one) { AC.sel = 0; AC.moved = true; renderAc(); t.textContent = `${off}Did you mean ${AC.items[0].n}? Press Enter or tap it to guess.`; t.className = "toast info"; return; }
   if (!$("bAc").hidden && AC.items.length > 1) { t.textContent = `Which one? ${tapHint}`; t.className = "toast info"; return; }
   if (exact.status === "ok" && !BPOOL.has(exact.idx)) { t.textContent = `${exact.fuzzy ? "Did you mean " + DATA.chars[exact.idx].n + "? They aren't" : DATA.chars[exact.idx].n + " isn't"} on the bounty roster. Your guess wasn't used.`; t.className = "toast info"; return; }
+  const typedKey = [IDX.chars.STRONG, IDX.chars.WEAK].some((mp) => mp.has(squash(v)));
+  if (typedKey && exact.status === "ambiguous" && !exact.options.some((i) => BPOOL.has(i))) { t.textContent = `No one called "${v}" is on the bounty roster. Your guess wasn't used.`; t.className = "toast info"; return; }
   const m = squash(v).length >= 4 ? matchName(v, IDX.chars, BPOOL) : { status: "none" };
   if (m.status === "ok") {
     // a close spelling: confirm before it costs a guess
@@ -1919,7 +1922,7 @@ $("backupLoad").onclick = () => {
   const v = $("backupCode").value.trim(), n = $("backupNote");
   try {
     const at = v.lastIndexOf("ORT1."); if (at < 0) throw 0;
-    const o = JSON.parse(decodeURIComponent(escape(atob(v.slice(at + 5).replace(/\s+/g, "").replace(/[^A-Za-z0-9+/=].*$/, "")))));
+    const o = JSON.parse(decodeURIComponent(escape(atob((v.slice(at + 5).match(/^[A-Za-z0-9+/=]+/) || [""])[0]))));
     // only plain saved data: JSON values whose text has no markup
     const clean = (x) => x === null || typeof x === "number" || typeof x === "boolean" || (typeof x === "string" && !/[<>"`]/.test(x)) || (typeof x === "object" && Object.entries(x).every(([k, y]) => !/[<>"`]/.test(k) && clean(y)));
     const keys = Object.keys(o).filter((k) => /^ort:[\w:.-]+$/.test(k) && typeof o[k] === "string" && (() => { try { return clean(JSON.parse(o[k])); } catch (e) { return false; } })());

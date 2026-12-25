@@ -48,7 +48,7 @@ body.dark-lord {
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; }
 body { background: var(--bg); color: var(--text); font-family: var(--body); font-size: 17px; line-height: 1.45; -webkit-tap-highlight-color: transparent; transition: background .4s; }
-#soundBtn[aria-pressed="false"] { opacity: .65; text-decoration: line-through; }
+#soundBtn[aria-pressed="false"] { text-decoration: line-through; }
 #soundBtn[aria-pressed="true"] { border-color: var(--accent); color: var(--text); }
 #stars { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
 #fx { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 50; pointer-events: none; }
@@ -575,7 +575,7 @@ body.no-net [data-board], body.no-net #rBoard, body.no-net #liveCard { display: 
     <details class="panel" id="logBackup">
       <summary><h3>Back up or move your log</h3></summary>
       <p class="muted" style="font-size:15px">Your log lives in this browser only. Copy your code and keep it somewhere safe. To move your log, paste a code into this box on the other device or browser and press Restore (an iPhone Home Screen app counts as a separate browser).</p>
-      <textarea class="field" id="backupCode" rows="3" spellcheck="false" autocorrect="off" aria-label="Backup code"></textarea>
+      <textarea class="field" id="backupCode" rows="3" placeholder="Paste a code that starts with ORT1." spellcheck="false" autocorrect="off" aria-label="Backup code"></textarea>
       <div class="row"><button class="btn ghost" type="button" id="backupCopy">Copy my code</button><button class="btn ghost" type="button" id="backupLoad">Restore from code</button></div>
       <p class="muted" id="backupNote" role="status" style="font-size:14px"></p>
     </details>
@@ -1859,21 +1859,23 @@ $("bForm").onsubmit = (e) => {
   e.preventDefault(); if (!B || B.done) return;
   if (!$("bAc").hidden && AC.moved && AC.items[AC.sel]) return bountyGuess(AC.items[AC.sel].ci);
   const v = $("bInput").value.trim(), t = $("bToast"); if (!v) return;
-  // a roster name typed in full (or a known nickname) is a guess; then the only suggestion; then off-roster names; then "which one"
+  // a roster name typed in full (or a known nickname) is a guess; an off-roster full name is refused; a lone suggestion is offered; several ask "which one"
   const exact = matchName(v, IDX.chars);
   if (exact.status === "ok" && !exact.fuzzy && BPOOL.has(exact.idx)) return bountyGuess(exact.idx);
-  const fullName = exact.status === "ok" && [DATA.chars[exact.idx].n, ...DATA.chars[exact.idx].a].some((x) => squash(x) === squash(v));
-  if (!fullName && !$("bAc").hidden && AC.items.length === 1) return bountyGuess(AC.items[0].ci);
-  if (exact.status === "ok" && !exact.fuzzy) { t.textContent = `${DATA.chars[exact.idx].n} isn't on the bounty roster. Your guess wasn't used.`; t.className = "toast info"; return; }
-  if (!$("bAc").hidden && AC.items.length > 1) { t.textContent = "Which one? Tap a name, or use the arrow keys."; t.className = "toast info"; return; }
-  if (exact.status === "ok" && !BPOOL.has(exact.idx) && squash(v).length >= 4) { t.textContent = `Did you mean ${DATA.chars[exact.idx].n}? They aren't on the bounty roster. Your guess wasn't used.`; t.className = "toast info"; return; }
+  const fullName = exact.status === "ok" && squash(DATA.chars[exact.idx].n) === squash(v);
+  if (fullName && !BPOOL.has(exact.idx)) { t.textContent = `${DATA.chars[exact.idx].n} isn't on the bounty roster. Your guess wasn't used.`; t.className = "toast info"; return; }
+  if ($("bAc").hidden) $("bInput").dispatchEvent(new Event("input"));
+  const tapHint = matchMedia("(pointer: coarse)").matches ? "Tap a name." : "Tap a name or use the arrow keys.";
+  if (!$("bAc").hidden && AC.items.length === 1) { AC.sel = 0; AC.moved = true; renderAc(); t.textContent = `Did you mean ${AC.items[0].n}? Press Enter or tap it to guess.`; t.className = "toast info"; return; }
+  if (!$("bAc").hidden && AC.items.length > 1) { t.textContent = `Which one? ${tapHint}`; t.className = "toast info"; return; }
+  if (exact.status === "ok" && !BPOOL.has(exact.idx)) { t.textContent = `${exact.fuzzy ? "Did you mean " + DATA.chars[exact.idx].n + "? They aren't" : DATA.chars[exact.idx].n + " isn't"} on the bounty roster. Your guess wasn't used.`; t.className = "toast info"; return; }
   const m = squash(v).length >= 4 ? matchName(v, IDX.chars, BPOOL) : { status: "none" };
   if (m.status === "ok") {
     // a close spelling: confirm before it costs a guess
     AC = { items: [{ ci: m.idx, n: DATA.chars[m.idx].n, via: "" }], sel: 0, moved: true }; renderAc();
     t.textContent = `Did you mean ${DATA.chars[m.idx].n}? Tap it or press Enter to guess.`; t.className = "toast info"; return;
   }
-  if (m.status === "ambiguous") { AC = { items: m.options.slice(0, 5).map((i) => ({ ci: i, n: DATA.chars[i].n, via: "" })), sel: 0, moved: false }; renderAc(); t.textContent = "Which one? Tap a name."; t.className = "toast info"; return; }
+  if (m.status === "ambiguous") { AC = { items: m.options.slice(0, 5).map((i) => ({ ci: i, n: DATA.chars[i].n, via: "" })), sel: -1, moved: false }; renderAc(); t.textContent = "Which one? Tap a name."; t.className = "toast info"; return; }
   t.textContent = AC.items.length ? "Pick a name from the list." : `No match for "${v}". Your guess wasn't used.`;
   t.className = "toast bad"; shake($("bInput"));
 };
@@ -1916,8 +1918,8 @@ $("backupCopy").onclick = async () => { const v = backupCode(); try { await navi
 $("backupLoad").onclick = () => {
   const v = $("backupCode").value.trim(), n = $("backupNote");
   try {
-    if (!v.startsWith("ORT1.")) throw 0;
-    const o = JSON.parse(decodeURIComponent(escape(atob(v.slice(5)))));
+    const at = v.lastIndexOf("ORT1."); if (at < 0) throw 0;
+    const o = JSON.parse(decodeURIComponent(escape(atob(v.slice(at + 5).replace(/\s+/g, "").replace(/[^A-Za-z0-9+/=].*$/, "")))));
     // only plain saved data: JSON values whose text has no markup
     const clean = (x) => x === null || typeof x === "number" || typeof x === "boolean" || (typeof x === "string" && !/[<>"`]/.test(x)) || (typeof x === "object" && Object.entries(x).every(([k, y]) => !/[<>"`]/.test(k) && clean(y)));
     const keys = Object.keys(o).filter((k) => /^ort:[\w:.-]+$/.test(k) && typeof o[k] === "string" && (() => { try { return clean(JSON.parse(o[k])); } catch (e) { return false; } })());

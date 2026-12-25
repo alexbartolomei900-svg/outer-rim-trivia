@@ -283,7 +283,10 @@ footer { margin-top: auto; color: var(--muted); font-size: 12px; line-height: 1.
 .log-card em { position: absolute; top: 8px; right: 8px; width: 12px; height: 12px; border-radius: 50%; }
 .log-card em.gold { background: #ffc94a; box-shadow: 0 0 8px #ffc94a; } .log-card em.silver { background: #c9d1e6; } .log-card em.bronze { background: #c98a55; }
 .log-card.locked { opacity: .4; background: repeating-linear-gradient(135deg, var(--panel), var(--panel) 6px, var(--bg) 6px, var(--bg) 12px); }
-@media (max-width: 440px) { .bounty-hero h1 { font-size: 31px; } .tile { font-size: 12px; } }
+/* three rows: four short traits, then faction and era side by side, then debut year and first appearance */
+.tiles .tile:nth-child(5), .tiles .tile:nth-child(6) { grid-column: span 2; }
+.tiles .tile:nth-child(8) { grid-column: span 3; }
+@media (max-width: 440px) { .bounty-hero h1 { font-size: 31px; } .tile { font-size: 12px; padding: 5px 6px 6px; } .tile i { font-size: 9px; letter-spacing: .06em; } .bounty-meta span { font-size: 11px; } }
 </style>
 </head>
 <body>
@@ -1612,7 +1615,7 @@ Galen Marek|Human|M|Kashyyyk|Sith,Rebellion|1|IM|2008|The Force Unleashed (game)
 Kyle Katarn|Human|M|Sulon|Rebellion,Jedi|1|IM,NR|1995|Dark Forces (game)
 Avar Kriss|Human|F|Unknown|Jedi,Republic|1|HR|2021|Light of the Jedi (novel)
 Raymus Antilles|Human|M|Alderaan|Rebellion|0|IM|1977|A New Hope`;
-const BOUNTY_EPOCH = "2026-12-09"; // Daily Bounty #1. Set this to launch day so numbering starts at #1.
+const BOUNTY_EPOCH = "2026-12-24"; // Daily Bounty #1 (launch day, Pacific time)
 const BOUNTY_MAX = 8;
 const BOUNTY_PAY = [1000, 800, 650, 500, 400, 300, 200, 100];
 const BOUNTY_CLUES = [3, 5, 7]; // misses before each dossier clue unlocks

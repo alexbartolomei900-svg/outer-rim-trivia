@@ -6,6 +6,12 @@
 <meta name="theme-color" content="#050914">
 <meta name="description" content="Guess the daily mystery Star Wars character in eight tries and collect every one you catch. Plus Deep Cuts, Name 'Em All, Survival, Who Am I and live duels.">
 <title>Outer Rim Trivia</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="Outer Rim Trivia: Daily Bounty">
+<meta property="og:description" content="One mystery character a day. Eight guesses. Catch it and add it to your Bounty Log.">
+<meta property="og:url" content="https://outerrimtrivia.com/">
+<meta property="og:image" content="https://outerrimtrivia.com/icon-512.png">
+<meta name="twitter:card" content="summary">
 <link rel="icon" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -287,6 +293,24 @@ footer { margin-top: auto; color: var(--muted); font-size: 12px; line-height: 1.
 .tiles .tile:nth-child(5), .tiles .tile:nth-child(6) { grid-column: span 2; }
 .tiles .tile:nth-child(8) { grid-column: span 3; }
 @media (max-width: 440px) { .bounty-hero h1 { font-size: 31px; } .tile { font-size: 12px; padding: 5px 6px 6px; } .tile i { font-size: 9px; letter-spacing: .06em; } .bounty-meta span { font-size: 11px; } }
+/* round 1 fixes */
+[hidden] { display: none !important; }
+:root { --line-strong: #3d4f8f; }
+input.answer, .field, .btn.ghost, .pill { border-color: var(--line-strong); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+body.no-net [data-board], body.no-net #rBoard, body.no-net #liveCard { display: none !important; }
+.tile i::after { margin-left: 4px; letter-spacing: 0; }
+.tile.g i::after { content: "✓"; } .tile.y i::after { content: "~"; } .tile.n i::after { content: "✗"; }
+.tile.u { background: var(--panel-2); border-style: dashed; }
+.log-rest { display: grid; gap: 4px; padding: 14px; border: 1px dashed var(--line-strong); border-radius: 12px; color: var(--muted); text-align: center; }
+.log-rest b { font-family: var(--display); font-size: 22px; color: var(--text); }
+@media (max-width: 440px) {
+  .logo { font-size: 11px; } .logo span { font-size: 19px; }
+  .pill { padding: 6px 10px; font-size: 12px; }
+  .btn { letter-spacing: .06em; padding: 14px 14px; }
+  .panel { backdrop-filter: none; background: var(--panel); }
+  .tile i { font-size: 10px; }
+}
 </style>
 </head>
 <body>
@@ -368,7 +392,7 @@ footer { margin-top: auto; color: var(--muted); font-size: 12px; line-height: 1.
 
   <!-- NAME SETUP -->
   <section class="screen" id="s-name-setup">
-    <div><h1>Name 'Em All</h1><p class="muted">Type and press Enter, or tap the mic and rattle them off. Nicknames and small typos count.</p></div>
+    <div><h1>Name 'Em All</h1><p class="muted">Type a name and press Enter. Nicknames and small typos count.</p></div>
     <div class="panel">
       <h3>Category</h3>
       <div class="seg" id="nameCat"><button type="button" data-v="chars">Characters</button><button type="button" data-v="planets">Planets &amp; moons</button></div>
@@ -526,7 +550,7 @@ footer { margin-top: auto; color: var(--muted); font-size: 12px; line-height: 1.
         <button class="mic" id="bMic" type="button" aria-pressed="false" hidden>MIC</button>
       </form>
       <div class="toast" id="bToast" role="status" aria-live="polite"></div>
-      <div class="bounty-legend"><span><i style="background:color-mix(in srgb, var(--good) 30%, var(--panel));border-color:var(--good)"></i>Match</span><span><i style="background:color-mix(in srgb, var(--accent) 26%, var(--panel));border-color:var(--accent)"></i>Partly / within 3 yrs</span><span><i style="background:color-mix(in srgb, var(--bad) 12%, var(--panel));border-color:var(--bad)"></i>No match</span><span>▲▼ debut is later / earlier</span></div>
+      <div class="bounty-legend"><span><i style="background:color-mix(in srgb, var(--good) 30%, var(--panel));border-color:var(--good)"></i>✓ Match</span><span><i style="background:color-mix(in srgb, var(--accent) 26%, var(--panel));border-color:var(--accent)"></i>~ Close: some overlap, or debut within 3 years</span><span><i style="background:color-mix(in srgb, var(--bad) 12%, var(--panel));border-color:var(--bad)"></i>✗ No match</span><span>▲ the target debuted later, ▼ earlier</span></div>
     </div>
     <div id="bEnd" hidden></div>
     <div class="guesses" id="bGuesses"></div>
@@ -541,6 +565,7 @@ footer { margin-top: auto; color: var(--muted); font-size: 12px; line-height: 1.
   <!-- BOUNTY LOG -->
   <section class="screen" id="s-log">
     <div><h1>Bounty Log</h1><p class="muted" id="logIntro"></p></div>
+    <div class="row"><button class="btn" type="button" data-go="bounty">Today's bounty</button></div>
     <div class="panel"><div class="xpbar"><i id="logBar" style="width:0%"></i></div><div class="stat-grid" id="logStats"></div></div>
     <div class="panel"><h3>Guess distribution</h3><div class="dist" id="logDist"></div></div>
     <div class="panel"><h3>Collection</h3><div class="log-grid" id="logGrid"></div><p class="muted" style="font-size:14px">Only daily bounties count toward your log, and it's saved on this device. When a target comes around again, you can upgrade its entry.</p></div>
@@ -576,7 +601,7 @@ const PACK = {
   duelBots: [{ name: "Pit Droid", depth: 140, fail: 0.06, rate: 0.02 }, { name: "Protocol Droid", depth: 420, fail: 0.02, rate: 0.006 }, { name: "Assassin Droid", depth: 5000, fail: 0, rate: 0.0015 }],
   shareUrl: "https://outerrimtrivia.com"
 };
-const SHOW_AD_SLOTS = true;
+const SHOW_AD_SLOTS = false; // turn on only once an ad network is approved
 
 /* ===== storage ===== */
 const store = {
@@ -586,7 +611,7 @@ const store = {
 const ALL_SRC = PACK.sources.map((s) => s[0]).join("");
 const state = {
   sources: new Set(store.get("sources", ALL_SRC).split("")),
-  sound: store.get("sound", true),
+  sound: store.get("sound", false),
   nameCat: store.get("nameCat", "chars"), nameTime: store.get("nameTime", 60),
   diff: store.get("diff", 1), tLen: store.get("tLen", 10), tClock: store.get("tClock", 1),
   wLen: store.get("wLen", 5), wCat: store.get("wCat", "c"),
@@ -604,7 +629,7 @@ const allIn = (tags) => [...tags].every((t) => state.sources.has(t));
 function rng(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function shuffle(a, r = Math.random) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function laDate(d = new Date()) {
-  const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: "America/Los_Angeles", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", hourCycle: "h23" }).formatToParts(d).map((x) => [x.type, x.value]));
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: "America/Los_Angeles", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" }).formatToParts(d).map((x) => [x.type, x.value]));
   return p;
 }
 function dayNumber() { const p = laDate(); const today = Date.UTC(+p.year, +p.month - 1, +p.day); const [y, m, d] = PACK.epoch.split("-").map(Number); return Math.floor((today - Date.UTC(y, m - 1, d)) / 86400000) + 1; }
@@ -780,7 +805,7 @@ function matchIn(raw, ix, allowed) {
 /* ===== screens & navigation ===== */
 let timers = [];
 function stopTimers() { timers.forEach(clearInterval); timers = []; }
-function show(id) { document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("active", s.id === "s-" + id)); window.scrollTo(0, 0); }
+function show(id) { let el = null; document.querySelectorAll(".screen").forEach((s) => { const on = s.id === "s-" + id; s.classList.toggle("active", on); if (on) el = s; }); window.scrollTo(0, 0); const hd = el && el.querySelector("h1, h2, [data-focus]"); if (hd && document.activeElement && document.activeElement !== document.body) { hd.setAttribute("tabindex", "-1"); hd.focus({ preventScroll: true }); } }
 function setDarkLord(on) { document.body.classList.toggle("dark-lord", !!on); }
 function go(where) {
   stopTimers(); stopMic(); setDarkLord(false); leaveLive(false);
@@ -865,18 +890,21 @@ function renderHome() {
   });
   $("poolCount").textContent = `${DATA.chars.filter((c) => inPool(c.t)).length} characters · ${DATA.trivia.filter((q) => allIn(q.t)).length} questions`;
   document.querySelectorAll("[data-best]").forEach((el) => { const v = prof.best["top:" + el.dataset.best]; el.textContent = v ? `BEST ${v}` : ""; });
-  const n = dayNumber(); $("dayLabel").textContent = `Transmission #${n}`;
+  const n = dayNumber(); $("dayLabel").textContent = "More daily challenges";
   const dd = store.get("dc:" + n, null), dw = store.get("dw:" + n, null);
   $("dailyDeep").classList.toggle("done", !!dd); $("dailyDeepSt").textContent = dd ? `Done · ${dd.score}/700` : "Play today's";
   $("dailyWho").classList.toggle("done", !!dw); $("dailyWhoSt").textContent = dw ? (dw.solved ? `Solved on clue ${dw.clue}` : "Missed it") : "Play today's";
   renderBountyHome(); renderRank(); tickCountdown();
 }
 function tickCountdown() {
-  const p = laDate(); const secs = (23 - +p.hour) * 3600 + (59 - new Date().getMinutes()) * 60 + (59 - new Date().getSeconds());
-  $("countdown").textContent = `Next in ${String(Math.floor(secs / 3600)).padStart(2, "0")}:${String(Math.floor(secs % 3600 / 60)).padStart(2, "0")}`;
+  const p = laDate(); const secs = (23 - +p.hour) * 3600 + (59 - +p.minute) * 60 + (59 - +p.second);
+  if ($("countdown").closest(".more-dailies")) $("countdown").textContent = ""; else $("countdown").textContent = `Next in ${String(Math.floor(secs / 3600)).padStart(2, "0")}:${String(Math.floor(secs % 3600 / 60)).padStart(2, "0")}`;
   if ($("bCountdown")) $("bCountdown").textContent = `Next in ${nextIn()}`;
 }
-setInterval(() => { if ($("s-home").classList.contains("active")) tickCountdown(); }, 30000);
+let lastBountyNo = null;
+function homeTick() { if (!$("s-home").classList.contains("active")) return; const n = typeof bountyNumber === "function" ? bountyNumber() : 0; if (lastBountyNo !== null && n !== lastBountyNo) renderHome(); else tickCountdown(); lastBountyNo = n; }
+setInterval(homeTick, 30000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) homeTick(); });
 function saveSources() { store.set("sources", [...state.sources].join("")); }
 document.querySelectorAll("[data-preset]").forEach((b) => b.onclick = () => { state.sources = new Set(b.dataset.preset.split("")); saveSources(); renderHome(); });
 function sourceSummary() { const on = PACK.sources.filter(([k]) => state.sources.has(k)).map(([, l]) => l); return on.length === PACK.sources.length ? "All sources are on." : `Counting: ${on.join(", ")}.`; }
@@ -957,17 +985,17 @@ function postDeep(day, picks, score) {
 }
 (async function initNet() {
   const c = window.claude;
-  if (!c || !c.use) { NET.status = "off"; renderBoards(); return; }
+  if (!c || !c.use) { NET.status = "off"; document.body.classList.add("no-net"); renderBoards(); return; }
   try {
     const [db, user] = await Promise.all([c.use("db"), c.use("user")]);
     NET.user = user;
-    if (!db) { NET.status = "off"; renderBoards(); return; }
+    if (!db) { NET.status = "off"; document.body.classList.add("no-net"); renderBoards(); return; }
     NET.db = db; NET.uid = user ? await user.id() : null; if (!NET.uid) NET.canPost = false;
     if (user && user.can) { try { if (await user.can("data.write") === false) NET.canPost = false; } catch (e) {} }
     const slow = setTimeout(() => { if (NET.status === "loading") { NET.status = "slow"; renderBoards(); } }, 10000);
     db.collection("scores").onSnapshot((snap) => { NET.scores = snap.docs.map((d) => ({ id: d.id, ...(d.data() || {}) })); if (!snap.metadata.fromCache) { clearTimeout(slow); NET.status = "ok"; } renderBoards(); }, () => { clearTimeout(slow); NET.status = "slow"; renderBoards(); });
     db.collection("dc").onSnapshot((snap) => { NET.dc = snap.docs.map((d) => ({ id: d.id, ...(d.data() || {}) })); renderBoards(); }, () => {});
-  } catch (e) { NET.status = "off"; renderBoards(); }
+  } catch (e) { NET.status = "off"; document.body.classList.add("no-net"); renderBoards(); }
 })();
 
 /* ===== results ===== */
@@ -1478,7 +1506,7 @@ function renderProfile() {
   $("pXp").textContent = next ? `${prof.xp} XP · ${next[1] - prof.xp} to ${next[0]}` : `${prof.xp} XP · highest rank`;
   $("pXpBar").style.width = (next ? (prof.xp - r[1]) / (next[1] - r[1]) * 100 : 100) + "%";
   $("pStats").innerHTML = [["Games", prof.games], ["Correct answers", prof.correct], ["Names given", prof.named], ["Daily streak", prof.streak], ["Achievements", Object.keys(prof.ach).length + "/" + ACH.length], ["Best survival", prof.best["top:survival"] || 0]].map(([k, v]) => `<div><b>${v}</b><span>${k}</span></div>`).join("");
-  $("pAch").innerHTML = ACH.map(([id, n, d]) => `<div class="${prof.ach[id] ? "got" : ""}"><b>${esc(n)}</b><span>${esc(d)}</span></div>`).join("");
+  $("pAch").innerHTML = ACH.filter(([id]) => NET.status !== "off" || !["live", "board"].includes(id) || prof.ach[id]).map(([id, n, d]) => `<div class="${prof.ach[id] ? "got" : ""}"><b>${esc(n)}</b><span>${esc(d)}</span></div>`).join("");
 }
 
 /* ===== DAILY BOUNTY (flagship: guess the character from trait feedback) ===== */
@@ -1635,14 +1663,23 @@ const BOUNTY_OPENERS = ["Yoda", "Han Solo", "Ahsoka Tano", "Boba Fett", "Leia Or
 const BROTATION = (() => {
   const open = BOUNTY_OPENERS.map((n) => BTARGETS.find((r) => r.n === n)).filter(Boolean);
   const rest = shuffle(BTARGETS.filter((r) => !open.includes(r)), rng(20261209));
-  return [...open, ...rest];
+  return [...shuffle(open, rng(1977)), ...rest];
 })();
 function bountyNumber() { const p = laDate(); const today = Date.UTC(+p.year, +p.month - 1, +p.day); const [y, m, d] = BOUNTY_EPOCH.split("-").map(Number); return Math.max(1, Math.floor((today - Date.UTC(y, m - 1, d)) / 86400000) + 1); }
+/* the day's target, avoiding that day's Who Am I character; a skipped target moves to the next day, so nothing repeats back to back */
+const WHO_CHARS = DATA.who.filter((w) => (w.k || "c") === "c");
+const BOUNTY_WHO_OFFSET = (() => { const a = BOUNTY_EPOCH.split("-").map(Number), b = PACK.epoch.split("-").map(Number); return Math.round((Date.UTC(a[0], a[1] - 1, a[2]) - Date.UTC(b[0], b[1] - 1, b[2])) / 86400000); })();
+const whoPickFor = (whoDay) => WHO_CHARS[Math.floor(rng(whoDay * 104729 + 3)() * WHO_CHARS.length)].n;
+const BSEQ = { list: [], cur: 0, pending: [] };
 function bountyTarget(num) {
-  let i = (num - 1) % BROTATION.length, t = BROTATION[i];
-  const chars = DATA.who.filter((w) => (w.k || "c") === "c"), whoPick = chars[Math.floor(rng(dayNumber() * 104729 + 3)() * chars.length)];
-  if (num === bountyNumber() && whoPick && whoPick.n === t.n) t = BROTATION[(i + 1) % BROTATION.length]; // don't double up with today's Who Am I
-  return t;
+  while (BSEQ.list.length < num) {
+    const avoid = whoPickFor(BSEQ.list.length + 1 + BOUNTY_WHO_OFFSET);
+    let k = BSEQ.pending.findIndex((r) => r.n !== avoid), t;
+    if (k >= 0) t = BSEQ.pending.splice(k, 1)[0];
+    else { t = BROTATION[BSEQ.cur++ % BROTATION.length]; if (t.n === avoid) { BSEQ.pending.push(t); t = BROTATION[BSEQ.cur++ % BROTATION.length]; } }
+    BSEQ.list.push(t);
+  }
+  return BSEQ.list[num - 1];
 }
 const bStats = () => Object.assign({ played: 0, won: 0, streak: 0, max: 0, last: 0, dist: [0, 0, 0, 0, 0, 0, 0, 0] }, store.get("bountyStats", {}));
 const bLog = () => store.get("bountyLog", {});
@@ -1655,7 +1692,7 @@ function compareBounty(gr, tr) {
   return [
     { k: "Species", v: gr.sp, s: gr.sp === tr.sp ? "g" : "n" },
     { k: "Gender", v: gr.g, s: gr.g === tr.g ? "g" : "n" },
-    { k: "Homeworld", v: gr.hw, s: gr.hw === tr.hw ? "g" : "n" },
+    { k: "Homeworld", v: gr.hw, s: gr.hw === "Unknown" ? "u" : gr.hw === tr.hw ? "g" : "n" },
     { k: "Force", v: gr.fo ? "Sensitive" : "No", s: gr.fo === tr.fo ? "g" : "n" },
     { k: "Faction", v: gr.af.join(", "), s: set(gr.af, tr.af) },
     { k: "Era", v: gr.er.map((e) => ERA_NAMES[e]).join(", "), s: set(gr.er, tr.er) },
@@ -1684,9 +1721,10 @@ function startBounty(practice) {
   }
   $("bTitle").textContent = B.practice ? "Practice hunt" : `Daily Bounty #${B.num}`;
   $("bToast").textContent = ""; $("bToast").className = "toast"; $("bInput").value = ""; closeAc();
-  $("bHelp").open = !store.get("bountySeenHelp", false); store.set("bountySeenHelp", true);
+  const firstVisit = !store.get("bountySeenHelp", false);
+  $("bHelp").open = firstVisit; store.set("bountySeenHelp", true);
   warp(); show("bounty"); drawBounty(-1);
-  if (!B.done) $("bInput").focus();
+  if (!B.done && !firstVisit) $("bInput").focus();
 }
 function bMisses() { return B.g.length - (B.won ? 1 : 0); }
 function drawBounty(fresh) {
@@ -1699,7 +1737,7 @@ function drawBounty(fresh) {
   }).join("");
   $("bGuesses").innerHTML = B.g.slice().reverse().map((ci, ri) => {
     const gr = BBY.get(ci), cmp = compareBounty(gr, B.t), win = ci === B.t.ci, num = B.g.length - ri;
-    return `<div class="gcard${win ? " win" : ""}"><div class="gname"><span>${esc(gr.n)}</span><small>#${num}</small></div><div class="tiles">${cmp.map((c, k) => `<div class="tile ${c.s}" style="animation-delay:${ri === 0 && fresh >= 0 ? k * 70 : 0}ms" aria-label="${esc(c.k)}: ${esc(c.v)}, ${c.s === "g" ? "match" : c.s === "y" ? "partial" : "no match"}"><i>${esc(c.k)}</i><b>${esc(c.v)}</b></div>`).join("")}</div></div>`;
+    return `<div class="gcard${win ? " win" : ""}"><div class="gname"><span>${esc(gr.n)}</span><small>#${num}</small></div><div class="tiles">${cmp.map((c, k) => `<div class="tile ${c.s}" style="animation-delay:${ri === 0 && fresh >= 0 ? k * 70 : 0}ms" ><i>${esc(c.k)}</i><b>${esc(c.v)}</b><span class="sr">, ${c.s === "g" ? "match" : c.s === "y" ? "close" : c.s === "u" ? "unknown" : "no match"}</span></div>`).join("")}</div></div>`;
   }).join("");
   $("bForm").hidden = B.done;
   const end = $("bEnd"); end.hidden = !B.done; if (B.done) end.innerHTML = bountyEndHtml(), wireBountyEnd();
@@ -1712,7 +1750,7 @@ function bountyEndHtml() {
   if (B.practice) html += `<p class="muted">Practice hunts don't count toward your log or streak.</p><div class="row"><button class="btn" type="button" id="bAgain">Another practice hunt</button></div></div>`;
   else {
     const st = bStats();
-    html += `<p class="mono" style="color:var(--holo);font-size:14px">${B.won ? `+${BOUNTY_PAY[n - 1]} credits · ` : ""}Bounty Log ${logCount}/${BTARGETS.length} · Streak ${st.streak}</p>`;
+    html += `<p class="mono" style="color:var(--holo);font-size:14px">${B.won ? `+${Math.round(BOUNTY_PAY[n - 1] / 4)} XP · ` : ""}Bounty Log ${logCount}/${BTARGETS.length} · Streak ${st.streak}</p>`;
     html += `<div class="share" id="bShareText">${esc(bountyShare())}</div><div class="row"><button class="btn" type="button" id="bCopy">Share result</button><button class="btn ghost" type="button" data-go="bounty-practice">Practice hunt</button></div><p class="countdown" id="bNext"></p></div>`;
   }
   return html;
@@ -1727,9 +1765,9 @@ function wireBountyEnd() {
   };
   if ($("bNext")) $("bNext").textContent = `Next bounty in ${nextIn()}`;
 }
-function nextIn() { const p = laDate(), now = new Date(); const secs = (23 - +p.hour) * 3600 + (59 - now.getMinutes()) * 60 + (59 - now.getSeconds()); return `${Math.floor(secs / 3600)}h ${String(Math.floor(secs % 3600 / 60)).padStart(2, "0")}m`; }
+function nextIn() { const p = laDate(); const secs = (23 - +p.hour) * 3600 + (59 - +p.minute) * 60 + (59 - +p.second); return `${Math.floor(secs / 3600)}h ${String(Math.floor(secs % 3600 / 60)).padStart(2, "0")}m`; }
 function bountyShare() {
-  const em = { g: "🟩", y: "🟨", n: "⬛" };
+  const em = { g: "🟩", y: "🟨", n: "⬛", u: "⬛" };
   const rows = B.g.map((ci) => compareBounty(BBY.get(ci), B.t).map((c) => c.k === "Debut" && c.s !== "g" ? (c.dir > 0 ? "⬆️" : "⬇️") : em[c.s]).join(""));
   const st = bStats();
   const line = B.won ? `Caught in ${B.g.length}/${BOUNTY_MAX}${st.streak > 1 ? ` · 🔥${st.streak}` : ""}` : `Got away X/${BOUNTY_MAX}`;
@@ -1744,7 +1782,9 @@ function bountyGuess(ci) {
   if (won) { B.won = true; B.done = true; } else if (B.g.length >= BOUNTY_MAX) B.done = true;
   const before = bMisses();
   if (!B.practice) store.set("bounty:" + B.num, { g: B.g, done: B.done, won: B.won });
-  t.textContent = won ? "" : BOUNTY_CLUES.includes(before) && !B.done ? "Not them. A new clue just unlocked in the dossier." : B.done ? "" : `Not ${DATA.chars[ci].n}.`;
+  const cmp = compareBounty(BBY.get(ci), B.t), hits = cmp.filter((c) => c.s === "g").length, close = cmp.filter((c) => c.s === "y").length;
+  const sum = `Not ${DATA.chars[ci].n}. ${hits} trait${hits === 1 ? "" : "s"} match${hits === 1 ? "es" : ""}${close ? `, ${close} close` : ""}.`;
+  t.textContent = won || B.done ? "" : BOUNTY_CLUES.includes(before) ? `${sum} A new clue unlocked in the dossier.` : sum;
   t.className = "toast " + (won ? "good" : "bad");
   if (B.done) finishBounty(); else { sfx.bad(); drawBounty(ci); $("bInput").focus(); }
 }
@@ -1774,12 +1814,12 @@ function finishBounty() {
 /* autocomplete over the guessable roster, names and aliases */
 const BNAMES = BROWS.map((r) => { const c = DATA.chars[r.ci]; return { ci: r.ci, n: c.n, keys: [c.n, ...c.a].map(squash), alias: c.a }; });
 let AC = { items: [], sel: -1 };
-function closeAc() { AC = { items: [], sel: -1 }; $("bAc").hidden = true; $("bAc").innerHTML = ""; $("bInput").setAttribute("aria-expanded", "false"); }
+function closeAc() { AC = { items: [], sel: -1, moved: false }; $("bInput").removeAttribute("aria-activedescendant"); $("bAc").hidden = true; $("bAc").innerHTML = ""; $("bInput").setAttribute("aria-expanded", "false"); }
 function renderAc() {
   const ul = $("bAc");
   if (!AC.items.length) return closeAc();
   ul.innerHTML = AC.items.map((it, i) => `<li role="option" id="bAc${i}" data-ci="${it.ci}" aria-selected="${i === AC.sel}"><span>${esc(it.n)}</span>${it.via ? `<small>${esc(it.via)}</small>` : ""}</li>`).join("");
-  ul.hidden = false; $("bInput").setAttribute("aria-expanded", "true");
+  ul.hidden = false; $("bInput").setAttribute("aria-expanded", "true"); $("bInput").setAttribute("aria-activedescendant", AC.sel >= 0 ? "bAc" + AC.sel : "");
 }
 $("bInput").addEventListener("input", () => {
   const q = squash($("bInput").value); if (q.length < 1) return closeAc();
@@ -1791,23 +1831,34 @@ $("bInput").addEventListener("input", () => {
     if (best < 99) scored.push({ ci: it.ci, n: it.n, via, s: best - DATA.chars[it.ci].f / 100 });
   }
   scored.sort((a, b) => a.s - b.s || a.n.localeCompare(b.n));
-  AC = { items: scored.slice(0, 7), sel: scored.length ? 0 : -1 }; renderAc();
+  AC = { items: scored.slice(0, 5), sel: scored.length ? 0 : -1, moved: false }; renderAc();
 });
 $("bInput").addEventListener("keydown", (e) => {
   if ($("bAc").hidden) return;
-  if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); AC.sel = (AC.sel + (e.key === "ArrowDown" ? 1 : -1) + AC.items.length) % AC.items.length; renderAc(); }
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); AC.sel = (AC.sel + (e.key === "ArrowDown" ? 1 : -1) + AC.items.length) % AC.items.length; AC.moved = true; renderAc(); }
   else if (e.key === "Escape") closeAc();
 });
-$("bAc").addEventListener("mousedown", (e) => { const li = e.target.closest("li[data-ci]"); if (li) { e.preventDefault(); bountyGuess(+li.dataset.ci); } });
+$("bAc").addEventListener("pointerdown", (e) => { if (e.target.closest("li[data-ci]")) e.preventDefault(); });
+$("bAc").addEventListener("click", (e) => { const li = e.target.closest("li[data-ci]"); if (li) bountyGuess(+li.dataset.ci); });
+$("bInput").addEventListener("blur", () => setTimeout(() => { if (!$("bForm").contains(document.activeElement)) closeAc(); }, 150));
 $("bForm").onsubmit = (e) => {
   e.preventDefault(); if (!B || B.done) return;
-  if (!$("bAc").hidden && AC.sel >= 0 && AC.items[AC.sel]) return bountyGuess(AC.items[AC.sel].ci);
-  const v = $("bInput").value.trim(); if (!v) return;
-  const m = matchName(v, IDX.chars, BPOOL), t = $("bToast");
-  if (m.status === "ok") return bountyGuess(m.idx);
-  if (m.status === "ambiguous") { t.textContent = `Which one? ${m.options.slice(0, 4).map((i) => DATA.chars[i].n).join(", ")}`; t.className = "toast info"; return; }
-  const other = matchName(v, IDX.chars);
-  t.textContent = other.status === "ok" ? `${DATA.chars[other.idx].n} isn't on the bounty roster yet. Pick someone from the list.` : `No match for "${v}". Pick someone from the list.`;
+  if (!$("bAc").hidden && AC.moved && AC.items[AC.sel]) return bountyGuess(AC.items[AC.sel].ci);
+  const v = $("bInput").value.trim(), t = $("bToast"); if (!v) return;
+  // a name typed in full (or a known nickname) wins, even if it isn't on the roster
+  const exact = matchName(v, IDX.chars);
+  if (exact.status === "ok" && !exact.fuzzy) {
+    if (BPOOL.has(exact.idx)) return bountyGuess(exact.idx);
+    t.textContent = `${DATA.chars[exact.idx].n} isn't on the bounty roster. Your guess wasn't used.`; t.className = "toast info"; return;
+  }
+  const m = squash(v).length >= 4 ? matchName(v, IDX.chars, BPOOL) : { status: "none" };
+  if (m.status === "ok") {
+    // a close spelling: confirm before it costs a guess
+    AC = { items: [{ ci: m.idx, n: DATA.chars[m.idx].n, via: "" }], sel: 0, moved: true }; renderAc();
+    t.textContent = `Did you mean ${DATA.chars[m.idx].n}? Tap it or press Enter to guess.`; t.className = "toast info"; return;
+  }
+  if (m.status === "ambiguous") { AC = { items: m.options.slice(0, 5).map((i) => ({ ci: i, n: DATA.chars[i].n, via: "" })), sel: 0, moved: false }; renderAc(); t.textContent = "Which one? Tap a name."; t.className = "toast info"; return; }
+  t.textContent = AC.items.length ? "Pick a name from the list." : `No match for "${v}". Your guess wasn't used.`;
   t.className = "toast bad"; shake($("bInput"));
 };
 document.addEventListener("click", (e) => { if (!e.target.closest(".ac")) closeAc(); });
@@ -1835,7 +1886,9 @@ function renderLog() {
   const top = Math.max(1, ...st.dist), today = store.get("bounty:" + bountyNumber(), null), mine = today && today.won ? today.g.length : 0;
   $("logDist").innerHTML = st.dist.map((v, i) => `<div><span>${i + 1}</span><i class="${mine === i + 1 ? "me" : ""}" style="width:${Math.max(8, 100 * v / top)}%">${v}</i></div>`).join("");
   const sorted = BTARGETS.slice().sort((a, b) => (log[b.n] ? 1 : 0) - (log[a.n] ? 1 : 0) || (log[a.n] && log[b.n] ? log[b.n].num - log[a.n].num : 0));
-  $("logGrid").innerHTML = sorted.map((r) => { const e = log[r.n]; return e ? `<div class="log-card"><em class="${e.grade}" title="${e.grade}"></em><b>${esc(r.n)}</b><span>${esc(r.sp)} · ${esc(r.hw)}</span><span>Bounty #${e.num} · ${e.g} guess${e.g > 1 ? "es" : ""}</span></div>` : `<div class="log-card locked"><b>Unknown target</b><span>Not caught yet</span></div>`; }).join("");
+  const caught = sorted.filter((r) => log[r.n]), left = BTARGETS.length - caught.length;
+  $("logGrid").innerHTML = caught.map((r) => { const e = log[r.n]; return `<div class="log-card"><em class="${e.grade}" title="${e.grade}"></em><b>${esc(r.n)}</b><span>${esc(r.sp)} · ${esc(r.hw === "Unknown" ? "homeworld unknown" : r.hw)}</span><span>Bounty #${e.num} · ${e.g} guess${e.g > 1 ? "es" : ""} · ${e.grade}</span></div>`; }).join("")
+    + (left ? `<div class="log-rest" style="grid-column:1/-1"><b>${left}</b><span>${caught.length ? "still at large" : "targets at large. Catch today's bounty to start your log."}</span></div>` : "");
 }
 
 /* ===== VOICE INPUT ===== */
